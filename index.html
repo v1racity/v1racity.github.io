@@ -1,11 +1,194 @@
-<!DOCTYPE html>
-<html lang="ru">
+<!doctype html>
+<html lang="ru" data-t="d">
 <head>
-  <meta charset="UTF-8">
-  <title>Мой сайт</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LIQUIDMUSIC · Студия</title>
+<style>
+:root{--bg:#07080c;--fg:#f5f6fa;--dim:#9aa0b0;--card:rgba(255,255,255,.08);--line:rgba(255,255,255,.16);--acc:#fff;--ink:#000}
+[data-t=l]{--bg:#e9ebf2;--fg:#14151a;--dim:#5b6070;--card:rgba(255,255,255,.62);--line:rgba(0,0,0,.1);--acc:#14151a;--ink:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;font:15px/1.4 -apple-system,"SF Pro Display",system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+[data-t=d] body{background:radial-gradient(1.5px 1.5px at 12% 20%,#fff,transparent),radial-gradient(1px 1px at 70% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 60%,#fff,transparent),radial-gradient(1px 1px at 30% 75%,#fff,transparent),radial-gradient(1px 1px at 52% 40%,#fff,transparent),radial-gradient(60% 40% at 70% 70%,#20232c,transparent),var(--bg)}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+[hidden]{display:none!important}
+.view{min-height:100vh;padding:20px;max-width:1200px;margin:auto}
+.glass{background:var(--card);border:1px solid var(--line);border-radius:32px;backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+button,input{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 20px;cursor:pointer;backdrop-filter:blur(16px)}
+.btn.main{background:var(--acc);color:var(--ink);border:0;font-weight:600}
+.btn:active{transform:scale(.96)}
+input[type=text]{width:100%;padding:14px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);outline:0;margin:6px 0 14px}
+h1{font-size:34px;margin:0 0 6px;letter-spacing:-.02em}
+.dim{color:var(--dim)}
+#apply{display:grid;place-items:center}
+#apply .glass{padding:34px;width:min(440px,100%)}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:24px}
+.bar b{flex:1;padding-left:8px}
+.tabs{display:flex;gap:4px;background:var(--card);border-radius:999px;padding:4px}
+.tabs .btn{border:0;background:none;padding:6px 16px}.tabs .on{background:var(--acc);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:22px;padding:10px}
+.tile{aspect-ratio:1;border-radius:44px;padding:20px;cursor:pointer;transition:transform .35s cubic-bezier(.2,.9,.3,1.3);display:flex;flex-direction:column;justify-content:space-between}
+.tile:hover{transform:scale(1.09)}
+.tile svg{width:100%;flex:1}.tile span{text-align:center;margin-top:8px}
+.foot{text-align:center;padding:36px;color:var(--dim)}.foot a{color:var(--fg)}
+.proj{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;margin:10px;border-radius:999px}
+/* editor */
+#edit{max-width:none;display:grid;grid-template-columns:300px 1fr;gap:16px;height:100vh}
+.side{padding:16px;overflow:auto;border-radius:36px}
+.side h3{margin:16px 0 6px;font-size:13px;color:var(--dim);font-weight:500}
+.side input[type=range]{width:100%}.row{display:flex;gap:8px;flex-wrap:wrap}
+.side label{display:block;margin:8px 0 2px;font-size:13px}
+.main{display:flex;align-items:center;justify-content:center;min-height:0}
+.stage{position:relative;overflow:hidden;border-radius:28px;height:min(86vh,100%);max-width:100%;background:var(--sb,#101018);perspective:1100px}
+.stage .cv{position:absolute;inset:-20%;background-size:cover;background-position:center;filter:blur(60px) brightness(.5)}
+.pw{position:absolute;inset:0;margin:auto;width:84%;height:fit-content;cursor:grab;touch-action:none}
+.pl{display:grid;gap:10px;padding:26px;border-radius:44px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.3);background:rgba(255,255,255,var(--ga,.06));backdrop-filter:blur(var(--gb,14px)) saturate(var(--gs,1.3));-webkit-backdrop-filter:blur(var(--gb,14px)) saturate(var(--gs,1.3));border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 2px 1px rgba(255,255,255,var(--gr,.5)),0 20px 60px rgba(0,0,0,.4);animation:sw 6s ease-in-out infinite;font-size:clamp(11px,2.2cqw,16px)}
+@keyframes sw{0%,100%{transform:rotateX(4deg) rotateY(-5deg) rotateZ(-1deg)}50%{transform:rotateX(-4deg) rotateY(5deg) rotateZ(1deg)}}
+[contenteditable]{outline:0}[contenteditable]:empty::before{content:"Введите текст";opacity:.45}
+.pl .t{font-size:1.9em;font-weight:800;line-height:1.1}.pl .a{font-size:1.15em;font-weight:600}.pl .p{opacity:.65}.pl .al{text-align:center;opacity:.8;font-size:.85em;letter-spacing:.06em}
+.cov{aspect-ratio:1;border-radius:22px;background:rgba(255,255,255,.12) center/cover;display:grid;place-items:center;font-size:2em;cursor:pointer;border:1px dashed rgba(255,255,255,.4)}
+.wave{height:28px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 3px,transparent 3px 8px);clip-path:inset(46% 0 46% 0 round 3px)}
+.pr{height:6px;border-radius:9px;background:rgba(255,255,255,.3)}.pr i{display:block;height:100%;width:0;border-radius:9px;background:#fff}
+.tm{display:flex;justify-content:space-between;font-size:.8em;opacity:.7}
+.ct{display:flex;justify-content:space-between;align-items:center;font-size:1.5em}.ct button{background:none;border:0;font-size:inherit;cursor:pointer;color:#fff}
+.ct .pp{width:2.3em;height:2.3em;border-radius:50%;background:#fff;color:#000}
+.t0 .body{display:grid;grid-template-columns:1fr 1.3fr;gap:18px;align-items:center}.t2 .body{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;align-items:center}.t2 .cov{order:2}
+.t1 .body{display:grid;gap:12px;justify-items:center;text-align:center}.t1 .cov{width:46%}
+.t3 .body{display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:center}
+.ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.35);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);z-index:9}
+.ov .glass{padding:30px;width:min(380px,90%);text-align:center}
+@media(max-width:800px){#edit{grid-template-columns:1fr;height:auto}.stage{height:70vh}}
+</style>
 </head>
 <body>
-  <h1>Привет, мир!</h1>
-  <p>Это мой первый сайт на GitHub Pages.</p>
+
+<section id="apply" class="view" hidden>
+  <div class="glass">
+    <h1>Доступ к студии</h1>
+    <p class="dim">Оставьте заявку. Ответ придёт после проверки владельцем.</p>
+    <div id="f">
+      <input id="tt" type="text" placeholder="Ссылка на TikTok-аккаунт">
+      <input id="tg" type="text" placeholder="Юзернейм в Telegram, например @name">
+      <button class="btn main" style="width:100%" onclick="submitApp()">Отправить заявку</button>
+    </div>
+    <div id="w" hidden><p>Заявка <b id="cd"></b> отправлена. Ждём одобрения, страница обновится сама.</p></div>
+    <p id="er" class="dim"></p>
+  </div>
+</section>
+
+<section id="home" class="view" hidden>
+  <div class="glass bar"><b>Нейросамка</b>
+    <div class="tabs"><button class="btn on" data-tab="tpl">Шаблоны</button><button class="btn" data-tab="prj">Проекты</button></div>
+    <button class="btn" onclick="theme(event)" aria-label="Тема">◐</button></div>
+  <div id="tpl" class="grid"></div>
+  <div id="prj" hidden></div>
+  <div class="foot">Канал автора: <a href="https://t.me/neirosamka" target="_blank">t.me/neirosamka</a></div>
+</section>
+
+<section id="edit" class="view" hidden>
+  <div class="glass side">
+    <button class="btn" onclick="go('home')">‹ Назад</button> <button class="btn" onclick="saveProj()">Сохранить</button>
+    <h3>Песня</h3>
+    <input id="song" type="file" accept="audio/*">
+    <label>Начало, сек <input id="st" type="text" value="0" style="padding:6px 12px;margin:2px 0"></label>
+    <label>Конец, сек <input id="en" type="text" value="30" style="padding:6px 12px;margin:2px 0"></label>
+    <label>Скорость <b id="spv">1.00x</b></label><input id="sp" type="range" min=".7" max="1.3" step=".01" value="1">
+    <h3>Формат</h3>
+    <div class="row" id="fm"><button class="btn on" data-f="1/1">1:1</button><button class="btn" data-f="9/16">9:16</button><button class="btn" data-f="16/9">16:9</button></div>
+    <h3>Жидкое стекло</h3>
+    <label>Размытие</label><input type="range" id="gb" min="0" max="40" value="14">
+    <label>Матовость</label><input type="range" id="ga" min="0" max="40" value="6">
+    <label>Насыщенность</label><input type="range" id="gs" min="1" max="2" step=".1" value="1.3">
+    <label>Блик обода</label><input type="range" id="gr" min="0" max="1" step=".05" value=".5">
+    <h3>Фон</h3>
+    <input type="color" id="bgc" value="#101018"> <button class="btn" onclick="cvIn.click()">Обложка</button>
+    <input id="cvIn" type="file" accept="image/*" hidden>
+    <h3>Экспорт</h3>
+    <button class="btn main" onclick="exp()">Сохранить в MP4</button>
+  </div>
+  <div class="main"><div class="stage" id="stage"><div class="cv" id="cv"></div><div class="pw" id="pw"></div></div></div>
+</section>
+
+<div class="ov" id="ov" hidden><div class="glass"><h1 style="font-size:24px">Экспорт в MP4</h1><p class="dim">Рендер видео появится в следующей версии.</p><button class="btn main" onclick="ov.hidden=true">Понятно</button></div></div>
+
+<script>
+const API="https://neiro.yapusijusi.workers.dev";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const go=v=>$$('.view').forEach(e=>e.hidden=e.id!=v);
+document.documentElement.dataset.t=localStorage.ng_t||'d';
+
+/* ---- заявка ---- */
+async function api(p,o){const r=await fetch(API+p,o);return r.json()}
+async function submitApp(){
+  const tt=$('#tt').value.trim(),tg=$('#tg').value.trim();
+  if(!tt||!tg)return $('#er').textContent='Заполните оба поля.';
+  if(!API)return $('#er').textContent='Сервер заявок не подключён: укажите адрес Worker в index.html.';
+  try{const d=await api('/apply',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tt,tg})});
+    localStorage.ng_code=d.code;wait(d.code)}catch{$('#er').textContent='Не удалось отправить. Попробуйте ещё раз.'}
+}
+function wait(code){$('#f').hidden=true;$('#w').hidden=false;$('#cd').textContent='№'+code;go('apply');
+  const t=setInterval(async()=>{try{const d=await api('/status?code='+code);if(d.approved){clearInterval(t);localStorage.ng_ok=code;go('home')}}catch{}},4000)}
+
+/* ---- тема ---- */
+function theme(e){
+  const t=document.documentElement.dataset.t=='l'?'d':'l',set=()=>{document.documentElement.dataset.t=t;localStorage.ng_t=t};
+  if(!document.startViewTransition)return set();
+  const x=e.clientX,y=e.clientY,r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+  document.startViewTransition(set).ready.then(()=>document.documentElement.animate(
+    {clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${r}px at ${x}px ${y}px)`]},
+    {duration:800,easing:'cubic-bezier(.7,0,.2,1)',pseudoElement:'::view-transition-new(root)'}));
+}
+
+/* ---- главная ---- */
+const NAMES=['Split layout','Centered artwork','Reversed split','Mini artwork'];
+const ico=n=>{const c='<rect rx="6" fill="currentColor" opacity=".8"';const L=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="5" rx="2.5" fill="currentColor" opacity=".5"/>`;
+  return `<svg viewBox="0 0 100 70">`+[`${c} x="6" y="14" width="34" height="34"/>${L(48,18,44)}${L(48,28,30)}${L(48,38,40)}`,
+  `${c} x="33" y="4" width="34" height="34"/>${L(20,44,60)}${L(30,54,40)}`,
+  `${c} x="60" y="14" width="34" height="34"/>${L(6,18,44)}${L(6,28,30)}${L(6,38,40)}`,
+  `${c} x="6" y="12" width="18" height="18"/>${L(32,14,60)}${L(32,24,40)}${L(6,44,88)}`][n]+'</svg>'};
+$('#tpl').innerHTML=NAMES.map((n,i)=>`<div class="tile glass" onclick="openEd(${i})">${ico(i)}<span>${n}</span></div>`).join('');
+$$('[data-tab]').forEach(b=>b.onclick=()=>{$$('[data-tab]').forEach(x=>x.classList.toggle('on',x==b));$('#tpl').hidden=b.dataset.tab!='tpl';$('#prj').hidden=b.dataset.tab!='prj';if(b.dataset.tab=='prj')showProj()});
+const projs=()=>JSON.parse(localStorage.ng_proj||'[]');
+function showProj(){const p=projs();$('#prj').innerHTML=p.length?p.map((x,i)=>`<div class="glass proj"><span>${x.name||'Без названия'} <span class="dim">· ${NAMES[x.tpl]}</span></span><button class="btn" onclick="openEd(${x.tpl},${i})">Открыть</button></div>`).join(''):'<p class="dim" style="text-align:center;padding:40px">Проектов пока нет. Сохраните видео из редактора, и оно появится здесь.</p>'}
+
+/* ---- редактор ---- */
+let tpl=0,fmt='1/1',pos=0,au=new Audio(),ac,an,buf,bass=0,dragging=0;au.preservesPitch=false;
+const E=(c,k)=>`<div class="${c}" contenteditable data-k="${k}"></div>`;
+function build(){
+  const info=E('t','title')+E('a','artist')+E('p','prod');
+  const ctl=`<div class="wave"></div><div class="pr"><i id="pg"></i></div><div class="tm"><span id="tc">0:00</span><span id="td">-0:00</span></div>
+  <div class="ct"><button>⇄</button><button>⏮</button><button class="pp" id="pb">▶</button><button>⏭</button><button>↻</button></div>`;
+  const cov='<div class="cov" onclick="cvIn.click()" id="cov">+</div>';
+  const body=tpl==1?`${cov}${info}`:tpl==3?`${cov}<div>${info}</div>`:`${cov}<div>${info}</div>`;
+  $('#pw').innerHTML=`<div class="pl t${tpl}"><div class="al">Играет из альбома <span contenteditable data-k="album" style="display:inline-block;min-width:6em"></span></div><div class="body">${body}</div>${ctl}</div>`;
+  $('#pb').onclick=toggle;
+}
+function openEd(t,pi){tpl=t;build();pos=0;place();go('edit');
+  if(pi!=null){const x=projs()[pi];$$('[data-k]').forEach(e=>e.textContent=x.txt[e.dataset.k]||'');fmt=x.fmt;bgc.value=x.bg;setFmt();upd()}}
+function setFmt(){stage.style.aspectRatio=fmt;pos=0;place();$$('#fm .btn').forEach(b=>b.classList.toggle('on',b.dataset.f==fmt))}
+$$('#fm .btn').forEach(b=>b.onclick=()=>{fmt=b.dataset.f;setFmt()});
+function place(){const s=1+bass*.05;pw.style.transform=fmt=='16/9'?`translateX(${pos}px) scale(${s})`:fmt=='9/16'?`translateY(${pos}px) scale(${s})`:`scale(${s})`;pw.style.cursor=fmt=='1/1'?'default':'grab'}
+let sx,sp0;pw.onpointerdown=e=>{if(fmt=='1/1'||e.target.isContentEditable)return;dragging=1;sx=fmt=='16/9'?e.clientX:e.clientY;sp0=pos;pw.setPointerCapture(e.pointerId)};
+pw.onpointermove=e=>{if(!dragging)return;const lim=(fmt=='16/9'?stage.clientWidth-pw.offsetWidth:stage.clientHeight-pw.offsetHeight)/2;pos=Math.max(-lim,Math.min(lim,sp0+(fmt=='16/9'?e.clientX:e.clientY)-sx));place()};
+pw.onpointerup=()=>dragging=0;
+function upd(){const s=stage.style,r=document.documentElement.style;s.setProperty('--sb',bgc.value);r.setProperty('--gb',gb.value+'px');r.setProperty('--ga',ga.value/100);r.setProperty('--gs',gs.value);r.setProperty('--gr',gr.value);
+  $('#spv').textContent=(+sp.value).toFixed(2)+'x';au.playbackRate=+sp.value}
+['gb','ga','gs','gr','bgc','sp'].forEach(i=>$('#'+i).oninput=upd);
+cvIn.onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);cv.style.backgroundImage=`url(${u})`;const c=$('#cov');c.style.backgroundImage=`url(${u})`;c.textContent='';c.style.border='0'};
+song.onchange=e=>{const f=e.target.files[0];if(!f)return;au.src=URL.createObjectURL(f);au.onloadedmetadata=()=>{st.value=0;en.value=Math.min(30,Math.floor(au.duration))};upd()};
+const fm=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function toggle(){if(!au.src)return;if(!ac){ac=new AudioContext();an=ac.createAnalyser();an.fftSize=256;ac.createMediaElementSource(au).connect(an);an.connect(ac.destination);buf=new Uint8Array(an.frequencyBinCount)}
+  if(au.paused){ac.resume();if(au.currentTime<+st.value||au.currentTime>=+en.value)au.currentTime=+st.value;au.play();pb.textContent='⏸'}else{au.pause();pb.textContent='▶'}}
+(function loop(){if(an&&!au.paused){an.getByteFrequencyData(buf);bass=(buf[0]+buf[1]+buf[2]+buf[3])/1020;
+  const a=+st.value,b=+en.value;if(au.currentTime>=b)au.currentTime=a;
+  pg.style.width=Math.min(100,(au.currentTime-a)/(b-a)*100)+'%';tc.textContent=fm(au.currentTime-a);td.textContent='-'+fm(b-au.currentTime)}
+  else bass*=.9;if(!dragging||1)place();requestAnimationFrame(loop)})();
+function saveProj(){const txt={};$$('[data-k]').forEach(e=>txt[e.dataset.k]=e.textContent);const p=projs();p.push({tpl,fmt,bg:bgc.value,txt,name:txt.title});localStorage.ng_proj=JSON.stringify(p);alert('Проект сохранён')}
+function exp(){ov.hidden=false}
+
+/* ---- старт ---- */
+if(localStorage.ng_ok)go('home');else if(localStorage.ng_code)wait(localStorage.ng_code);else go('apply');
+</script>
 </body>
 </html>
