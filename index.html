@@ -125,6 +125,7 @@ async function submitApp(){
   if(!tt||!tg)return $('#er').textContent='Заполните оба поля.';
   if(!API)return $('#er').textContent='Сервер заявок не подключён: укажите адрес Worker в index.html.';
   try{const d=await api('/apply',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tt,tg})});
+    if(!d.code)return $('#er').textContent=d.error=='owner not set'?'Бот владельца ещё не подключён. Попробуйте позже.':'Сервер отклонил заявку. Проверьте поля и попробуйте ещё раз.';
     localStorage.ng_code=d.code;wait(d.code)}catch{$('#er').textContent='Не удалось отправить. Попробуйте ещё раз.'}
 }
 function wait(code){$('#f').hidden=true;$('#w').hidden=false;$('#cd').textContent='№'+code;go('apply');
@@ -188,7 +189,7 @@ function saveProj(){const txt={};$$('[data-k]').forEach(e=>txt[e.dataset.k]=e.te
 function exp(){ov.hidden=false}
 
 /* ---- старт ---- */
-if(localStorage.ng_ok)go('home');else if(localStorage.ng_code)wait(localStorage.ng_code);else go('apply');
+if(localStorage.ng_ok)go('home');else if(/^\d+$/.test(localStorage.ng_code||''))wait(localStorage.ng_code);else go('apply');
 </script>
 </body>
 </html>
