@@ -16,7 +16,7 @@
 <section id="apply" class="view" hidden>
   <div class="ap-wrap">
     <div class="brand st lg"><img class="bm" src="logo-mark.svg" alt=""><span class="bw"><i>LIQUID</i><b>MUSIC</b></span></div>
-    <p class="dim tag">Эксклюзивно для подписчиков SAMKACITY и ЧАТ SLUTTY</p>
+    <p class="dim tag">Сделано @neirosamka эксклюзивно для подписчиков кананла и ЧАТ SLUTTY</p>
     <div class="glass sh ap-card" data-lg="card">
       <h1>Доступ к студии</h1>
       <p class="dim">Оставьте заявку. Ответ придёт после проверки владельцем.</p>
@@ -29,7 +29,7 @@
       <p id="er" class="dim"></p>
       <div class="again" id="again" hidden><span class="dim" style="font-size:13px">Вы уже были одобрены<br><b id="agc"></b></span><button class="btn" onclick="reenter()"><span data-i="logout" style="transform:scaleX(-1)"></span>Войти снова</button></div>
     </div>
-    <div class="feat"><span><i data-i="drop"></i>t.me/neirosamka</span><span><i data-i="wave"></i>t.me/SLUT_GODDESS</span><span><i data-i="bolt"></i>t.me/famebaby_ru</span></div>
+    <div class="feat"><span><i data-i="drop"></i>t.me/neirosamka</span><span><i data-i="wave"></i>t.me/SLUT_GODDESS</span><span><i data-i="bolt"></i>t.me/famebaby.ru</span></div>
   </div>
 </section>
 
@@ -101,8 +101,8 @@
 </section>
 
 <div class="dock" id="dock" hidden><div id="tabbar"></div><div id="dmenu"></div></div>
-<div class="uiset glass" id="uiset" data-lg="card" hidden><button class="btn ib sm x" onclick="closeUI()" aria-label="Закрыть"><span data-i="x"></span></button><h3>Стекло интерфейса</h3><p class="dim hint" style="margin:0 0 4px">Иконки, карточки, панели и плеер в студии. Меняется сразу.</p><div id="uis"></div><button class="btn" style="margin-top:16px" onclick="resetUI()">Сбросить</button></div>
-<div class="uiset glass" id="inbox" data-lg="card" hidden><button class="btn ib sm x" onclick="closeInbox()" aria-label="Закрыть"><span data-i="x"></span></button><h3>Профиль</h3><p class="dim hint" id="acc" style="margin:0 0 12px"></p><h3 style="font-size:15px">Сообщения</h3><div class="thr" id="thr"></div><div class="fb"><textarea id="fbt" rows="2" maxlength="500" placeholder="Написать владельцу…"></textarea><button class="btn main ib" onclick="sendFb()" aria-label="Отправить"><span data-i="send"></span></button></div></div>
+<div class="uiset glass" id="uiset" data-lg="card" hidden><button class="btn ib sm x" onclick="closeUI()" aria-label="Закрыть"><span data-i="x"></span></button><h3>Стекло интерфейса</h3><p class="dim hint" style="margin:0 0 4px">Иконки, карточки, панели и плеер в студии. Меняется сразу.</p><div id="uis"></div><div class="row2" style="margin-top:16px"><button class="btn" onclick="resetUI()">Сбросить</button><button class="btn main" onclick="closeUI()">Закрыть</button></div></div>
+<div class="uiset glass" id="inbox" data-lg="card" hidden><button class="btn ib sm x" onclick="closeInbox()" aria-label="Закрыть"><span data-i="x"></span></button><h3>Профиль</h3><p class="dim hint" id="acc" style="margin:0 0 12px"></p><h3 style="font-size:15px">Сообщения</h3><div class="thr" id="thr"></div><div class="fb"><textarea id="fbt" rows="2" maxlength="500" placeholder="Написать владельцу…"></textarea><button class="btn main ib" onclick="sendFb()" aria-label="Отправить"><span data-i="send"></span></button></div><div class="danger"><button class="btn sm" id="delask" onclick="delAsk(true)">Удалить аккаунт</button><div id="delbox" hidden><p class="dim hint" style="margin:0 0 10px">Аккаунт и проекты, сохранённые на этом устройстве, будут удалены насовсем. Чтобы вернуться, нужно подать новую заявку.</p><div class="row2"><button class="btn sm danger-b" id="delgo" onclick="deleteAcc()">Да, удалить</button><button class="btn sm" onclick="delAsk(false)">Отмена</button></div></div></div></div>
 <button class="btn ib recx" id="recx" hidden onclick="recMode(false)" aria-label="Выйти из режима записи"><span data-i="x"></span></button>
 <div class="ov" id="ov" hidden><div class="glass"><h1 style="font-size:26px">Сохранить видео</h1><p class="dim">Прямой рендер в MP4 пока не готов. Включите режим записи: плеер откроется на весь экран и сам запустит песню, а вы запишете его встроенной записью экрана (на iPhone и Android она есть в шторке).</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn main" onclick="recMode()">Режим записи</button><button class="btn" onclick="ov.hidden=true">Закрыть</button></div></div></div>
 
