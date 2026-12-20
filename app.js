@@ -6,7 +6,7 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),sm=x=>x*x*(3-2*x);
 /* ───────── иконки (SVG, без эмодзи) ───────── */
 const P={heart:'M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.500 3c-1.800 0-3 .5-4.500 2-1.500-1.500-2.700-2-4.500-2A5.500 5.500 0 0 0 2 8.500c0 2.300 1.500 4 3 5.500l7 7z',plus:'M12 5v14M5 12h14',minus:'M5 12h14',x:'M18 6 6 18M6 6l12 12',chevd:'m6 9 6 6 6-6',chevl:'m15 18-6-6 6-6',more:'M5 12h.01M12 12h.01M19 12h.01',shuffle:'M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5',prev:'M19 20 9 12l10-8zM5 19V5',next:'m5 4 10 8-10 8zM19 5v14',play:'M7 4v16l13-8z',pause:'M7 4h3.500v16H7zM13.500 4H17v16h-3.500z',repeat:'m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3',vol0:'M11 5 6 9H2v6h4l5 4z',vol1:'M11 5 6 9H2v6h4l5 4zM15.500 8.500a5 5 0 0 1 0 7',airplay:'M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1M12 15l5 6H7z',lyrics:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',queue:'M21 15V6M18.500 18a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM12 12H3M16 6H3M12 18H3',check:'M20 6 9 17l-5-5',wave:'M2 10v3M6 6v11M10 3v18M14 8v8M18 5v14M22 10v3',waveform:'M2 10v3M6 6v11M10 3v18M14 8v8M18 5v14M22 10v3',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M6.300 17.700l-1.400 1.400M19.100 4.900l-1.400 1.400',music:'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',image:'M3 3h18v18H3zM9 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM21 15l-5-5L5 21',download:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3',folder:'M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.900a2 2 0 0 1-1.700-.9l-.8-1.200A2 2 0 0 0 7.900 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z',send:'m22 2-7 20-4-9-9-4zM22 2 11 13',link:'M10 13a5 5 0 0 0 7.500.5l3-3a5 5 0 0 0-7-7l-1.700 1.700M14 11a5 5 0 0 0-7.500-.5l-3 3a5 5 0 0 0 7 7l1.700-1.700',at:'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8'};
 P.type='M4 7V4h16v3M9 20h6M12 4v16';P.grid='M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z';P.wifi='M5 12.500a10 10 0 0 1 14 0M8.500 16a5 5 0 0 1 7 0M12 20h.01';P.layout='M3 3h18v18H3zM3 9h18M9 21V9';P.drop='M12 2.700 5.600 9.100a9 9 0 1 0 12.800 0z';
-P.bolt='M13 2 3 14h9l-1 8 10-12h-9z';P.logout='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9';
+P.bolt='M13 2 3 14h9l-1 8 10-12h-9z';P.user='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z';P.logout='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9';
 const FILL=['play','pause','prev','next','vol0','vol1'];
 const ic=(n,s)=>`<svg ${s?`style="width:${s}px;height:${s}px"`:''} width="20" height="20" viewBox="0 0 24 24" fill="${FILL.includes(n)?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${P[n]}"/></svg>`;
 const fillIcons=r=>(r||document).querySelectorAll('[data-i]').forEach(e=>{e.innerHTML=ic(e.dataset.i)});
@@ -30,7 +30,7 @@ function applyUI(){syncRoot();$$('[data-lg]').forEach(e=>e._lg&&e._lg.update({..
 $('#uis').innerHTML=UIS.map(([k,n,a,b,st])=>`<label>${n}<b id="uv_${k}"></b></label><input type="range" id="ui_${k}" min="${a}" max="${b}" step="${st}">`).join('');
 function syncUI(){UIS.forEach(([k])=>{const r=$('#ui_'+k);r.value=UI[k];fillR(r);$('#uv_'+k).textContent=(+UI[k]).toFixed(2)})}
 UIS.forEach(([k])=>$('#ui_'+k).oninput=e=>{UI[k]=+e.target.value;$('#uv_'+k).textContent=(+e.target.value).toFixed(2);try{localStorage.lm_ui=JSON.stringify(UI)}catch{}applyUI()});
-function openUI(){$('#uiset').hidden=false;mountLG($('#uiset'));syncUI()}
+function openUI(){closeInbox();$('#uiset').hidden=false;mountLG($('#uiset'));syncUI()}
 function closeUI(){$('#uiset').hidden=true}
 function resetUI(){UI={...UID};try{localStorage.removeItem('lm_ui')}catch{}syncUI();applyUI()}
 syncRoot();
@@ -40,6 +40,7 @@ function mountDock(){
   DM=LG.mountMenu($('#dmenu'),{label:'Меню',align:'end',items:[
     {label:'Сменить тему',d:P.sun,onSelect:()=>theme({clientX:innerWidth/2,clientY:innerHeight-60})},
     {label:'Стекло интерфейса',d:P.drop,onSelect:openUI},
+    {label:'Профиль и сообщения',d:P.user,onSelect:openInbox},
     {label:'Telegram',d:P.send,onSelect:()=>window.open('https://t.me/neirosamka','_blank','noopener')},
     'separator',
     {label:'Выйти из аккаунта',d:P.logout,destructive:true,onSelect:logout}]})}
@@ -57,38 +58,82 @@ function go(v){
   if(v!='edit'&&!au.paused){au.pause();setPlayUI(false)}
   $$('.view').forEach(e=>e.hidden=e.id!=v);$('#dock').hidden=v!='home';
   const el=$('#'+v);el.classList.remove('in');void el.offsetWidth;el.classList.add('in');
-  closeUI();$$('#'+v+' [data-lg]').forEach(mountLG);if(v=='home')mountDock();if(v=='edit')mountEdMenu();
+  closeUI();closeInbox();$$('#'+v+' [data-lg]').forEach(mountLG);if(v=='home'){mountDock();setTimeout(homePoll,800)}if(v=='edit')mountEdMenu();
   if(v=='apply')renderAgain();
 }
 function seg(el,cb){const b=[...el.querySelectorAll('button')];el.style.setProperty('--n',b.length);const sel=i=>{el.style.setProperty('--i',i);b.forEach((x,j)=>x.classList.toggle('on',i==j))};b.forEach((x,i)=>x.onclick=()=>{sel(i);cb&&cb(i)});sel(0);return sel}
 
-/* ───────── заявка, вход и выход ───────── */
+/* ───────── заявка, учётная запись, сообщения ───────── */
 async function api(p,o){const r=await fetch(API+p,o);return r.json()}
+const post=(p,b)=>api(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const auth=(c,k)=>'code='+encodeURIComponent(c||'')+'&key='+encodeURIComponent(k||'');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let waitTimer=0;
+const STEPS=['Заявка отправлена','Проверка владельцем','Создание учётной записи'];
+function steps(n,all,bad){$('#steps').innerHTML=STEPS.map((t,i)=>`<li class="${bad&&i==n?'bad':all||i<n?'ok':i==n?'cur':''}">${t}</li>`).join('')}
 async function submitApp(){
   const tt=$('#tt').value.trim(),tg=$('#tg').value.trim();
   if(!tt||!tg)return $('#er').textContent='Заполните оба поля.';
-  try{const d=await api('/apply',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tt,tg})});
-    if(!d.code)return $('#er').textContent=d.error=='owner not set'?'Бот владельца ещё не подключён. Попробуйте позже.':'Сервер отклонил заявку. Проверьте поля и попробуйте ещё раз.';
-    localStorage.ng_code=d.code;wait(d.code)}catch{$('#er').textContent='Не удалось отправить. Попробуйте ещё раз.'}
+  $('#er').textContent='';
+  try{const d=await post('/apply',{tt,tg});
+    if(!d.code)return $('#er').textContent=d.error=='owner not set'?'Бот владельца ещё не подключён. Попробуйте позже.':d.error=='banned'?'Доступ для этого аккаунта закрыт.':'Сервер отклонил заявку. Проверьте поля и попробуйте ещё раз.';
+    localStorage.ng_code=d.code;localStorage.ng_key=d.key||'';wait(d.code)}catch{$('#er').textContent='Не удалось отправить. Попробуйте ещё раз.'}
 }
-function wait(code){clearInterval(waitTimer);$('#f').hidden=true;$('#w').hidden=false;$('#cd').textContent='№'+code;go('apply');
-  waitTimer=setInterval(async()=>{try{const d=await api('/status?code='+code);if(d.approved){clearInterval(waitTimer);localStorage.ng_ok=code;go('home')}}catch{}},4000)}
+function wait(code){
+  clearInterval(waitTimer);$('#f').hidden=true;$('#w').hidden=false;$('#nw').hidden=true;$('#wn').hidden=true;
+  $('#cd').textContent='№'+code;$('#wt').textContent='Заявка отправлена. Ждём решения владельца, страница обновится сама.';steps(1);go('apply');
+  const poll=async()=>{try{const d=await api('/status?'+auth(code,localStorage.ng_key));
+    if(d.status=='approved'){clearInterval(waitTimer);makeAccount(code,d)}
+    else if(d.status=='rejected'||d.status=='banned'){clearInterval(waitTimer);denied(d)}
+    else if(d.last){$('#wn').hidden=false;$('#wn').textContent='Сообщение от владельца: '+d.last}}catch{}};
+  poll();waitTimer=setInterval(poll,3000)}
+function denied(d){const ban=d.status=='banned';steps(1,false,true);
+  $('#wt').textContent=ban?'Доступ закрыт владельцем.':'Заявка отклонена'+(d.reason?': '+d.reason:'.');$('#nw').hidden=ban}
+function saveAcc(c,d){const a=d.account||{};localStorage.lm_acc=JSON.stringify({id:a.id||'LM-'+c,tg:a.tg||'',tt:a.tt||'',at:a.at||0})}
+/* заявка одобрена в боте → на сайте создаётся учётная запись и открывается студия */
+async function makeAccount(code,d){
+  $('#wt').textContent='Заявка одобрена! Создаём вашу учётную запись…';steps(2);await sleep(1600);
+  saveAcc(code,d);localStorage.ng_ok=code;steps(3,true);
+  $('#wt').textContent='Учётная запись '+acc().id+' создана. Открываем студию…';await sleep(1300);
+  go('home');toast('Добро пожаловать, '+(acc().tg||'')+'!')}
+function newApp(){clearInterval(waitTimer);localStorage.removeItem('ng_code');localStorage.removeItem('ng_key');
+  $('#f').hidden=false;$('#w').hidden=true;$('#er').textContent='';$('#tt').value='';$('#tg').value=''}
 function renderAgain(){const c=localStorage.ng_last;$('#again').hidden=!c;if(c)$('#agc').textContent='Заявка №'+c}
-function logout(){
+function logout(msg){
   clearInterval(waitTimer);
-  if(localStorage.ng_ok)localStorage.ng_last=localStorage.ng_ok;
-  localStorage.removeItem('ng_ok');localStorage.removeItem('ng_code');
-  $('#f').hidden=false;$('#w').hidden=true;$('#er').textContent='';$('#tt').value='';$('#tg').value='';
-  go('apply');toast('Вы вышли из аккаунта');
-}
+  if(localStorage.ng_ok){localStorage.ng_last=localStorage.ng_ok;localStorage.ng_lkey=localStorage.ng_key||''}
+  ['ng_ok','lm_acc','lm_seen'].forEach(k=>localStorage.removeItem(k));newApp();
+  go('apply');toast(typeof msg=='string'?msg:'Вы вышли из аккаунта')}
 async function reenter(){
-  const c=localStorage.ng_last;if(!c)return;
-  try{const d=await api('/status?code='+c);
-    if(d.approved){localStorage.ng_ok=c;go('home');toast('С возвращением!');return}
-    $('#er').textContent='Эта заявка больше не одобрена. Отправьте новую.';localStorage.removeItem('ng_last');renderAgain()
+  const c=localStorage.ng_last,k=localStorage.ng_lkey||'';if(!c)return;
+  try{const d=await api('/status?'+auth(c,k));
+    if(d.status=='approved'){localStorage.ng_ok=c;localStorage.ng_key=k;saveAcc(c,d);go('home');toast('С возвращением!');return}
+    $('#er').textContent=d.status=='banned'?'Доступ закрыт владельцем.':d.status=='rejected'?'Эта заявка отклонена. Отправьте новую.':d.status=='pending'?'Заявка ещё на рассмотрении.':'Эта заявка больше не действует. Отправьте новую.';
+    if(d.status!='pending'){localStorage.removeItem('ng_last');renderAgain()}
   }catch{$('#er').textContent='Не удалось проверить доступ. Попробуйте ещё раз.'}
 }
+/* профиль и обратная связь с владельцем */
+const acc=()=>{try{return JSON.parse(localStorage.lm_acc||'{}')}catch{return{}}};
+function setBadge(n){const u=Math.max(0,n-(+localStorage.lm_seen||0)),b=$('#badge');b.hidden=!u;b.textContent=u>9?'9+':u}
+async function homePoll(){
+  const c=localStorage.ng_ok;if(!c||$('#home').hidden)return;
+  try{const d=await api('/status?'+auth(c,localStorage.ng_key));
+    if(d.status=='banned'||d.status=='rejected'){logout(d.status=='banned'?'Доступ закрыт владельцем':'Доступ отозван');localStorage.removeItem('ng_last');renderAgain();return}
+    if(d.status=='approved'){if(!localStorage.lm_acc)saveAcc(c,d);if(!$('#inbox').hidden)loadThread();else setBadge(d.n||0)}}catch{}}
+setInterval(homePoll,12000);
+function openInbox(){closeUI();const e=$('#inbox'),a=acc();e.hidden=false;mountLG(e);
+  $('#acc').innerHTML=`Учётная запись <b>${esc(a.id)}</b><br>Telegram: ${esc(a.tg||'—')} · TikTok: ${esc(a.tt||'—')}`;loadThread()}
+function closeInbox(){const e=$('#inbox');if(e)e.hidden=true}
+async function loadThread(){
+  try{const d=await api('/thread?'+auth(localStorage.ng_ok,localStorage.ng_key)),m=d.msgs||[],t=$('#thr');
+    t.innerHTML=m.length?m.map(x=>`<div class="m ${x.from=='user'?'me':''}">${esc(x.text)}<small>${x.from=='user'?'Вы':'Студия'} · ${new Date(x.ts).toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small></div>`).join(''):'<div class="empty2 dim">Сообщений пока нет. Напишите владельцу, если нужна помощь.</div>';
+    localStorage.lm_seen=m.length;setBadge(m.length);t.scrollTop=t.scrollHeight}catch{}}
+async function sendFb(){
+  const i=$('#fbt'),t=i.value.trim();if(!t)return;
+  try{const d=await post('/feedback',{code:localStorage.ng_ok,key:localStorage.ng_key||'',text:t});
+    if(d.error)return toast(d.error=='too fast'?'Не так быстро, подождите пару секунд':'Не удалось отправить');
+    i.value='';loadThread();toast('Отправлено владельцу')}catch{toast('Не удалось отправить')}}
 
 /* ───────── тема ───────── */
 function theme(e){
@@ -175,7 +220,8 @@ function openEd(t,pi){
   if(pi!=null){const x=projs()[pi];
     $$('[data-k]').forEach(e=>e.textContent=x.txt[e.dataset.k]||'');fmt=x.fmt;bgc.value=x.bg;
     moments=(x.moments||[]).slice();if(x.glass)setG(x.glass);
-    if(x.intro!=null){$('#intro').value=x.intro;$('#outro').value=x.outro}}
+    if(x.intro!=null){$('#intro').value=x.intro;$('#outro').value=x.outro}
+    if(x.bgs!=null){$('#bbl').value=x.bl;$('#bdm').value=x.dm;pickBg(x.bgs)}else pickBg(1)}
   if(pi==null){$('#bbl').value=0;$('#bdm').value=12;pickBg(1)}
   $$('#edit input[type=range]').forEach(fillR);upBg();upIO();setFmt();drawMoments();
 }
@@ -186,7 +232,7 @@ function setFmt(){const r={'1/1':1,'9/16':.5625,'16/9':1.7778}[fmt];stage.style.
 function fit(){sc.width=stage.clientWidth;sc.height=stage.clientHeight;pcv.width=innerWidth;pcv.height=innerHeight;bgL=null;rebuildBg()}
 new ResizeObserver(()=>{if(!$('#edit').hidden)fit()}).observe(stage);addEventListener('resize',()=>{pcv.width=innerWidth;pcv.height=innerHeight;bgL=null});
 function place(){const d=fmt=='16/9'?[pos,0]:fmt=='9/16'?[0,pos]:[0,0];
-  pw.style.transform=`translate(${d[0]+S.px[0]}px,${d[1]+S.py[0]}px) scale(${1+S.ps[0]}) rotate(${S.pr[0]}deg)`;pw.style.cursor=fmt=='1/1'?'default':'grab'}
+  pw.style.transform=`translate(${d[0]+S.px[0]}px,${d[1]+S.py[0]}px) scale(${1+S.ps[0]}) rotate(${S.pr[0]}deg)`;pw.style.cursor=fmt=='1/1'?'default':'grab';pw.style.touchAction=fmt=='1/1'?'auto':'none'}
 let sx0,sp0;pw.onpointerdown=e=>{if(fmt=='1/1'||e.target.isContentEditable||e.target.closest('input,[data-nodrag]'))return;dragging=1;sx0=fmt=='16/9'?e.clientX:e.clientY;sp0=pos;pw.setPointerCapture(e.pointerId)};
 pw.onpointermove=e=>{if(!dragging)return;const lim=(fmt=='16/9'?stage.clientWidth-pw.offsetWidth:stage.clientHeight-pw.offsetHeight)/2;pos=Math.max(-lim,Math.min(lim,sp0+(fmt=='16/9'?e.clientX:e.clientY)-sx0))};
 pw.onpointerup=()=>dragging=0;
@@ -198,16 +244,30 @@ function upIO(){$('#v13').textContent=IN().toFixed(1)+' с';$('#v14').textConten
 $('#loopc').onchange=e=>{loopOn=e.target.checked;$('#brep')&&$('#brep').classList.toggle('on',loopOn)};
 
 /* ───────── обложка, цвет, фон, шрифт ───────── */
-$('#cvIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{cvImg=im;setCover();rebuildBg()};im.src=URL.createObjectURL(f)};
+$('#cvIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{cvImg=im;setCover();rebuildBg();toast('Обложка загружена. Фоном её можно сделать во вкладке «Фон»')};im.src=URL.createObjectURL(f);e.target.value=''};
 function setCover(){const c=$('#cov');if(!c||!cvImg)return;c.style.backgroundImage=`url(${cvImg.src})`;c.innerHTML='';c.style.opacity=1;
   const t=document.createElement('canvas');t.width=t.height=1;const g=t.getContext('2d');g.drawImage(cvImg,0,0,1,1);const d=g.getImageData(0,0,1,1).data;
   $('#pl').style.setProperty('--tint',`rgba(${d[0]},${d[1]},${d[2]},.55)`)}
 let bgImg=null,galSel=-1;const gal=[{src:'bg/rich-witch.jpg'},{src:'bg/arcs.jpg'},{src:'bg/neon.jpg'}];
-function rebuildBg(){const pic=bgImg||cvImg,bbl=$('#bbl'),bdm=$('#bdm');if(!pic||!sc.width)return bc=null;bc=document.createElement('canvas');bc.width=sc.width;bc.height=sc.height;const x=bc.getContext('2d'),w=bc.width,h=bc.height,k=Math.max(w/pic.width,h/pic.height)*(1+bbl.value/250);
-  x.filter=`blur(${w/12*bbl.value/40}px) brightness(${1-bdm.value/100}) saturate(1.3)`;x.drawImage(pic,(w-pic.width*k)/2,(h-pic.height*k)/2,pic.width*k,pic.height*k)}
-function drawGal(){$('#gal').innerHTML=`<button class="${galSel<0?'on':''}" onclick="pickBg(-1)">Нет</button>`+gal.map((g,i)=>`<button class="${galSel==i?'on':''}" style="background-image:url(${g.src})" onclick="pickBg(${i})"></button>`).join('')}
+const CF='filter' in CanvasRenderingContext2D.prototype;  // Safari/iOS не умеет ctx.filter: там размытие делаем сами
+function softBlur(x,pic,dx,dy,dw,dh,r,w,h){
+  let src=document.createElement('canvas');src.width=w;src.height=h;src.getContext('2d').drawImage(pic,dx,dy,dw,dh);let cw=w,ch=h;const f=Math.max(1,r/1.4);
+  while(cw>w/f&&cw>16){const n=document.createElement('canvas');n.width=Math.max(16,cw>>1);n.height=Math.max(16,ch>>1);const g=n.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,cw,ch,0,0,n.width,n.height);src=n;cw=n.width;ch=n.height}
+  x.imageSmoothingQuality='high';x.drawImage(src,0,0,cw,ch,0,0,w,h)}
+function rebuildBg(){
+  const pic=galSel==-2?cvImg:galSel<0?null:bgImg,bbl=+$('#bbl').value,bdm=+$('#bdm').value;
+  if(!pic||!sc.width)return bc=null;
+  const w=sc.width,h=sc.height,r=w/12*bbl/40;bc=document.createElement('canvas');bc.width=w;bc.height=h;const x=bc.getContext('2d');
+  const t=document.createElement('canvas');t.width=t.height=1;const tg=t.getContext('2d');tg.drawImage(pic,0,0,1,1);const c=tg.getImageData(0,0,1,1).data;
+  x.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;x.fillRect(0,0,w,h);                       // подложка, чтобы края не темнели от размытия
+  const k=Math.max(w/pic.width,h/pic.height)*(1+Math.min(.12,r/Math.min(w,h)*.5)),dw=pic.width*k,dh=pic.height*k,dx=(w-dw)/2,dy=(h-dh)/2;
+  if(r<1.5)x.drawImage(pic,dx,dy,dw,dh);
+  else if(CF){x.filter=`blur(${r}px) saturate(1.3)`;x.drawImage(pic,dx,dy,dw,dh);x.filter='none'}
+  else softBlur(x,pic,dx,dy,dw,dh,r,w,h);
+  x.fillStyle=`rgba(0,0,0,${bdm/100})`;x.fillRect(0,0,w,h)}   // затемнение
+function drawGal(){$('#gal').innerHTML=`<button class="${galSel==-1?'on':''}" onclick="pickBg(-1)">Нет</button><button class="${galSel==-2?'on':''}" onclick="pickBg(-2)">Обложка</button>`+gal.map((g,i)=>`<button class="${galSel==i?'on':''}" style="background-image:url(${g.src})" onclick="pickBg(${i})"></button>`).join('')}
 function pickBg(i){galSel=i;if(i<0){bgImg=null;rebuildBg();return drawGal()}const im=new Image();im.onload=()=>{bgImg=im;rebuildBg();drawGal()};im.src=gal[i].src}
-$('#bgIn').onchange=e=>{[...e.target.files].forEach(f=>gal.push({src:URL.createObjectURL(f)}));pickBg(gal.length-1)};
+$('#bgIn').onchange=e=>{[...e.target.files].forEach(f=>gal.push({src:URL.createObjectURL(f)}));pickBg(gal.length-1);e.target.value=''};
 const upBg=()=>{$('#v9').textContent=$('#bbl').value;$('#v10').textContent=$('#bdm').value+'%';rebuildBg()};$('#bbl').oninput=$('#bdm').oninput=upBg;drawGal();upBg();
 const FONTS=[['Системный','-apple-system,"SF Pro Display","Inter",system-ui,sans-serif'],['Oswald','Oswald,sans-serif'],['Arial Narrow','"Arial Narrow",Arial,sans-serif'],['DS Kork','DSKork,serif']];let fi=0;
 function drawF(){$('#fl').innerHTML=FONTS.map((f,i)=>`<button class="${fi==i?'on':''}" style="font-family:${f[1]}" onclick="pickF(${i})">${f[0]}</button>`).join('')}
@@ -225,7 +285,7 @@ function ensureAudio(){
   src.connect(fade);fade.connect(an);an.connect(vol);vol.connect(ac.destination);
   buf=new Uint8Array(an.frequencyBinCount);tbuf=new Uint8Array(an.fftSize)}
 $('#song').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;
+  const f=e.target.files[0];e.target.value='';if(!f)return;
   au.pause();setPlayUI(false);if(au._u)URL.revokeObjectURL(au._u);
   au._u=au.src=URL.createObjectURL(f);abuf=null;peaks=null;
   au.onloadedmetadata=()=>{$('#st').value=0;$('#en').value=Math.min(30,Math.floor(au.duration));$('#pl').classList.add('has');$('#sp').oninput();clipChanged(true);toast('Песня загружена')};
@@ -276,8 +336,9 @@ function toggle(){
 function finishClip(){
   const a=A0();
   if(loopOn){seekTo(a);vis=0;return}
-  au.pause();seekTo(a);setPlayUI(false);if(fade)fade.gain.value=0}
-au.onended=()=>finishClip();
+  au.pause();seekTo(a);setPlayUI(false);if(fade)fade.gain.value=0;
+  if($('#edit').classList.contains('rec'))setTimeout(()=>recMode(false),900)}
+au.onended=()=>finishClip();au.onerror=()=>{if(au.src)toast('Не удалось открыть файл. Попробуйте MP3 или M4A.')};
 
 /* ───────── ключевые моменты ───────── */
 function addMoment(t){
@@ -296,7 +357,7 @@ function fireMoment(){const p=+$('#mpow').value;onHit(p,false);flash=Math.max(fl
 
 /* ───────── кадр ───────── */
 let bgL=null;
-const parts=Array.from({length:240},()=>({x:Math.random(),y:Math.random(),v:.00007+Math.random()*.00035,l:6+Math.random()*34,a:.1+Math.random()*.6,r:Math.random()<.2}));
+const parts=Array.from({length:innerWidth<700?110:240},()=>({x:Math.random(),y:Math.random(),v:.00007+Math.random()*.00035,l:6+Math.random()*34,a:.1+Math.random()*.6,r:Math.random()<.2}));
 const gl=Array.from({length:9},()=>({x:Math.random(),y:Math.random(),p:Math.random()*6,s:5+Math.random()*9}));
 function stepParts(){for(const p of parts){p.x+=p.v;p.y+=p.v*.28;if(p.x>1.05){p.x=-.05;p.y=Math.random()}if(p.y>1.05)p.y=-.05}}
 function drawParts(c,w,h,t,l){const k=Math.max(.8,w/1280);c.lineCap='round';c.strokeStyle=l?'#6f7080':'#fff';
@@ -371,12 +432,23 @@ function loop(t){
 requestAnimationFrame(loop);
 
 /* ───────── проекты, экспорт, горячие клавиши ───────── */
-function saveProj(){const txt={};$$('[data-k]').forEach(e=>txt[e.dataset.k]=e.textContent);const p=projs();p.push({tpl,fmt,bg:$('#bgc').value,txt,name:txt.title,moments,glass:G,intro:IN(),outro:OUT()});localStorage.ng_proj=JSON.stringify(p);const b=$('#svb');b.innerHTML=ic('check')+'Сохранено';setTimeout(()=>b.innerHTML=ic('folder')+'Сохранить',1600)}
+function saveProj(){const txt={};$$('[data-k]').forEach(e=>txt[e.dataset.k]=e.textContent);const p=projs();p.push({tpl,fmt,bg:$('#bgc').value,txt,name:txt.title,moments,glass:G,intro:IN(),outro:OUT(),bgs:galSel<3?galSel:-1,bl:+$('#bbl').value,dm:+$('#bdm').value});localStorage.ng_proj=JSON.stringify(p);const b=$('#svb');b.innerHTML=ic('check')+'Сохранено';setTimeout(()=>b.innerHTML=ic('folder')+'Сохранить',1600)}
 function exp(){$('#ov').hidden=false}
+let recT=0;
+function recMode(on=true){
+  const e=$('#edit');$('#ov').hidden=true;clearInterval(recT);
+  if(on&&!au.src){toast('Сначала загрузите песню');return}
+  e.classList.toggle('rec',on);$('#recx').hidden=!on;
+  if(!au.paused)toggle();
+  if(!on)return;
+  seekTo(A0());vis=0;let n=3;toast('Запись: старт через 3');
+  recT=setInterval(()=>{n--;if(!e.classList.contains('rec'))return clearInterval(recT);
+    if(n>0)toast('Запись: старт через '+n);else{clearInterval(recT);if(au.paused)toggle()}},1000)}
 addEventListener('keydown',e=>{
   if($('#edit').hidden||e.target.closest('input,textarea,[contenteditable],[role=slider]'))return;
   if(e.code=='Space'&&!e.target.closest('button')){e.preventDefault();toggle()}
   else if(e.code=='KeyM'){addMoment()}
+  else if(e.key=='Escape'){if($('#edit').classList.contains('rec'))recMode(false)}
   else if(e.key=='ArrowRight'){seekTo(au.currentTime+(e.shiftKey?10:2))}
   else if(e.key=='ArrowLeft'){seekTo(au.currentTime-(e.shiftKey?10:2))}});
 (()=>{const c=document.createElement('canvas');c.width=c.height=140;const x=c.getContext('2d'),d=x.createImageData(140,140);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);document.body.style.setProperty('--noise',`url(${c.toDataURL()})`)})();
