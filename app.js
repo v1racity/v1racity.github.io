@@ -174,6 +174,8 @@ let tpl=0,fmt='1/1',pos=0,dragging=0,cvImg=null,bc=null;
 const au=new Audio();au.preservesPitch=false;au.preload='auto';
 let ac,an,buf,tbuf,fade,vol,volLevel=.7;
 let abuf=null,peaks=null,peakTimer=0,live=0,vis=1,prevT=0,flash=0,loopOn=false,needG=false,plLG=null,moments=[];
+/* момент: {t: секунда в треке, p: сила встряски или null — тогда берётся общая}. Старые проекты хранили просто числа */
+const normM=m=>typeof m=='number'?{t:m,p:null}:{t:+m.t||0,p:m.p==null?null:+m.p};
 const NB=96,PH=Array.from({length:NB},(_,i)=>.22+.78*Math.abs(Math.sin(i*1.7)*Math.cos(i*.53)));
 const sc=$('#sc'),sx=sc.getContext('2d'),pcv=$('#pcv'),px=pcv.getContext('2d'),pw=$('#pw'),stage=$('#stage');
 const IN=()=>+$('#intro').value,OUT=()=>+$('#outro').value,A0=()=>+$('#st').value||0,B0=()=>+$('#en').value||0;
@@ -231,7 +233,7 @@ function openEd(t,pi){
   build();go('edit');edSeg(0);$$('#ptabs button')[0].click();
   if(pi!=null){const x=projs()[pi];
     $$('[data-k]').forEach(e=>e.textContent=x.txt[e.dataset.k]||'');fmt=x.fmt;bgc.value=x.bg;
-    moments=(x.moments||[]).slice();if(x.glass)setG(x.glass);
+    moments=(x.moments||[]).map(normM);if(x.glass)setG(x.glass);
     if(x.intro!=null){$('#intro').value=x.intro;$('#outro').value=x.outro}
     if(x.bgs!=null){$('#bbl').value=x.bl;$('#bdm').value=x.dm;pickBg(x.bgs)}else pickBg(1)}
   if(pi==null){$('#bbl').value=0;$('#bdm').value=12;pickBg(1)}
@@ -266,17 +268,19 @@ function softBlur(x,pic,dx,dy,dw,dh,r,w,h){
   let src=document.createElement('canvas');src.width=w;src.height=h;src.getContext('2d').drawImage(pic,dx,dy,dw,dh);let cw=w,ch=h;const f=Math.max(1,r/1.4);
   while(cw>w/f&&cw>16){const n=document.createElement('canvas');n.width=Math.max(16,cw>>1);n.height=Math.max(16,ch>>1);const g=n.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,cw,ch,0,0,n.width,n.height);src=n;cw=n.width;ch=n.height}
   x.imageSmoothingQuality='high';x.drawImage(src,0,0,cw,ch,0,0,w,h)}
-function rebuildBg(){
+function rebuildBg(){bc=buildBg(sc.width,sc.height)}
+/* фон сцены нужного размера: так же собирается и для превью, и для рендера в MP4 */
+function buildBg(w,h){
   const pic=galSel==-2?cvImg:galSel<0?null:bgImg,bbl=+$('#bbl').value,bdm=+$('#bdm').value;
-  if(!pic||!sc.width)return bc=null;
-  const w=sc.width,h=sc.height,r=w/12*bbl/40;bc=document.createElement('canvas');bc.width=w;bc.height=h;const x=bc.getContext('2d');
+  if(!pic||!w)return null;
+  const r=w/12*bbl/40,bc=document.createElement('canvas');bc.width=w;bc.height=h;const x=bc.getContext('2d');
   const t=document.createElement('canvas');t.width=t.height=1;const tg=t.getContext('2d');tg.drawImage(pic,0,0,1,1);const c=tg.getImageData(0,0,1,1).data;
   x.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;x.fillRect(0,0,w,h);                       // подложка, чтобы края не темнели от размытия
   const k=Math.max(w/pic.width,h/pic.height)*(1+Math.min(.12,r/Math.min(w,h)*.5)),dw=pic.width*k,dh=pic.height*k,dx=(w-dw)/2,dy=(h-dh)/2;
   if(r<1.5)x.drawImage(pic,dx,dy,dw,dh);
   else if(CF){x.filter=`blur(${r}px) saturate(1.3)`;x.drawImage(pic,dx,dy,dw,dh);x.filter='none'}
   else softBlur(x,pic,dx,dy,dw,dh,r,w,h);
-  x.fillStyle=`rgba(0,0,0,${bdm/100})`;x.fillRect(0,0,w,h)}   // затемнение
+  x.fillStyle=`rgba(0,0,0,${bdm/100})`;x.fillRect(0,0,w,h);return bc}   // затемнение
 function drawGal(){$('#gal').innerHTML=`<button class="${galSel==-1?'on':''}" onclick="pickBg(-1)">Нет</button><button class="${galSel==-2?'on':''}" onclick="pickBg(-2)">Обложка</button>`+gal.map((g,i)=>`<button class="${galSel==i?'on':''}" style="background-image:url(${g.src})" onclick="pickBg(${i})"></button>`).join('')}
 function pickBg(i){galSel=i;if(i<0){bgImg=null;rebuildBg();return drawGal()}const im=new Image();im.onload=()=>{bgImg=im;rebuildBg();drawGal()};im.src=gal[i].src}
 $('#bgIn').onchange=e=>{[...e.target.files].forEach(f=>gal.push({src:URL.createObjectURL(f)}));pickBg(gal.length-1);e.target.value=''};
@@ -356,25 +360,32 @@ au.onended=()=>finishClip();au.onerror=()=>{if(au.src)toast('Не удалось
 function addMoment(t){
   if(t==null){if(!au.src){toast('Сначала загрузите песню');return}t=au.currentTime}
   t=+(+t).toFixed(2);
-  if(moments.some(m=>Math.abs(m-t)<.12)){toast('Здесь уже есть момент');return}
-  moments.push(t);moments.sort((x,y)=>x-y);drawMoments();toast('Момент на '+fm3(t))}
+  if(moments.some(m=>Math.abs(m.t-t)<.12)){toast('Здесь уже есть момент');return}
+  moments.push({t,p:null});moments.sort((x,y)=>x.t-y.t);drawMoments();toast('Момент на '+fm3(t))}
+/* сила момента: своя, если её двигали, иначе общая из «Как бьёт момент» */
+const momP=m=>m.p==null?+$('#mpow').value:m.p;
 function drawMoments(){
   const a=A0(),b=B0();
-  $('#mlist').innerHTML=moments.length?moments.map((m,i)=>`<div class="mom"><b>${fm3(m)}</b><button title="Прослушать" onclick="previewMoment(${i})">${ic('play')}</button><button title="−0,1 с" onclick="nudgeM(${i},-.1)">${ic('minus')}</button><button title="+0,1 с" onclick="nudgeM(${i},.1)">${ic('plus')}</button><button title="Удалить" onclick="delM(${i})">${ic('x')}</button></div>`).join(''):`<div class="empty2 dim">Моментов пока нет</div>`;
-  $('#tlm').innerHTML=b>a?moments.filter(m=>m>=a&&m<=b).map(m=>`<div class="mk" style="left:${(m-a)/(b-a)*100}%" onpointerdown="event.stopPropagation()" onclick="seekTo(${m})" title="${fm3(m)}"><svg viewBox="0 0 24 24"><path d="${P.bolt}"/></svg></div>`).join(''):''}
-function previewMoment(i){seekTo(moments[i]-1.4);if(au.paused)toggle()}
-function nudgeM(i,d){moments[i]=+Math.max(0,moments[i]+d).toFixed(2);moments.sort((x,y)=>x-y);drawMoments()}
+  $('#mlist').innerHTML=moments.length?moments.map((m,i)=>`<div class="mom"><b>${fm3(m.t)}</b><button title="Прослушать" onclick="previewMoment(${i})">${ic('play')}</button><button title="−0,1 с" onclick="nudgeM(${i},-.1)">${ic('minus')}</button><button title="+0,1 с" onclick="nudgeM(${i},.1)">${ic('plus')}</button><button title="Удалить" onclick="delM(${i})">${ic('x')}</button><label class="mpw${m.p==null?' auto':''}" title="Сила встряски этого момента"><input type="range" min=".5" max="5" step=".1" value="${momP(m)}" oninput="setMP(${i},this.value)"><span class="mpv">${momP(m).toFixed(1)}</span></label></div>`).join('')+`<button class="btn sm" style="margin-top:8px" onclick="resetMP()">Вернуть всем общую силу</button>`:`<div class="empty2 dim">Моментов пока нет</div>`;
+  $$('#mlist input[type=range]').forEach(fillR);
+  $('#tlm').innerHTML=b>a?moments.filter(m=>m.t>=a&&m.t<=b).map(m=>`<div class="mk" style="left:${(m.t-a)/(b-a)*100}%" onpointerdown="event.stopPropagation()" onclick="seekTo(${m.t})" title="${fm3(m.t)}"><svg viewBox="0 0 24 24"><path d="${P.bolt}"/></svg></div>`).join(''):''}
+function setMP(i,v){const m=moments[i];if(!m)return;m.p=+v;const row=$$('#mlist .mom')[i];if(row){row.querySelector('.mpv').textContent=(+v).toFixed(1);row.querySelector('.mpw').classList.remove('auto')}}
+function resetMP(){moments.forEach(m=>m.p=null);drawMoments()}
+$('#mpow').addEventListener('input',()=>{if(moments.some(m=>m.p==null))drawMoments()});
+function previewMoment(i){seekTo(moments[i].t-1.4);if(au.paused)toggle()}
+function nudgeM(i,d){moments[i].t=+Math.max(0,moments[i].t+d).toFixed(2);moments.sort((x,y)=>x.t-y.t);drawMoments()}
 function delM(i){moments.splice(i,1);drawMoments()}
-function fireMoment(){const p=+$('#mpow').value;onHit(p,false);flash=Math.max(flash,+$('#mfl').value);kick=1}
+function fireMoment(m){const p=m&&typeof m=='object'?momP(m):+$('#mpow').value;onHit(p,false);flash=Math.max(flash,+$('#mfl').value);kick=1}
 
 /* ───────── кадр ───────── */
 let bgL=null;
 const parts=Array.from({length:innerWidth<700?110:240},()=>({x:Math.random(),y:Math.random(),v:.00007+Math.random()*.00035,l:6+Math.random()*34,a:.1+Math.random()*.6,r:Math.random()<.2}));
 const gl=Array.from({length:9},()=>({x:Math.random(),y:Math.random(),p:Math.random()*6,s:5+Math.random()*9}));
-function stepParts(){for(const p of parts){p.x+=p.v;p.y+=p.v*.28;if(p.x>1.05){p.x=-.05;p.y=Math.random()}if(p.y>1.05)p.y=-.05}}
-function drawParts(c,w,h,t,l){const k=Math.max(.8,w/1280);c.lineCap='round';c.strokeStyle=l?'#6f7080':'#fff';
-  for(const p of parts){c.globalAlpha=p.a*(l?.55:1);c.lineWidth=(p.r?1.6:.9)*k;c.beginPath();c.moveTo(p.x*w,p.y*h);c.lineTo(p.x*w+p.l*k*.96,p.y*h+p.l*k*.28);c.stroke()}
-  c.strokeStyle=l?'#999bab':'#fff';c.lineWidth=1.4;for(const s of gl){const a=Math.abs(Math.sin(t/900+s.p)),x=s.x*w,y=s.y*h,r=s.s*(.5+a)*k;c.globalAlpha=a;c.beginPath();c.moveTo(x-r,y);c.lineTo(x+r,y);c.moveTo(x,y-r);c.lineTo(x,y+r);c.stroke()}c.globalAlpha=1}
+/* P, f и rnd нужны рендеру в MP4: свои снежинки, шаг в долях кадра и воспроизводимый random */
+function stepParts(P=parts,f=1,rnd=Math.random){for(const p of P){p.x+=p.v*f;p.y+=p.v*.28*f;if(p.x>1.05){p.x=-.05;p.y=rnd()}if(p.y>1.05)p.y=-.05}}
+function drawParts(c,w,h,t,l,P=parts,GL=gl){const k=Math.max(.8,w/1280);c.lineCap='round';c.strokeStyle=l?'#6f7080':'#fff';
+  for(const p of P){c.globalAlpha=p.a*(l?.55:1);c.lineWidth=(p.r?1.6:.9)*k;c.beginPath();c.moveTo(p.x*w,p.y*h);c.lineTo(p.x*w+p.l*k*.96,p.y*h+p.l*k*.28);c.stroke()}
+  c.strokeStyle=l?'#999bab':'#fff';c.lineWidth=1.4;for(const s of GL){const a=Math.abs(Math.sin(t/900+s.p)),x=s.x*w,y=s.y*h,r=s.s*(.5+a)*k;c.globalAlpha=a;c.beginPath();c.moveTo(x-r,y);c.lineTo(x+r,y);c.moveTo(x,y-r);c.lineTo(x,y+r);c.stroke()}c.globalAlpha=1}
 function mkBg(l){const w=pcv.width,h=pcv.height;bgL=document.createElement('canvas');bgL.width=w;bgL.height=h;bgL.th=l;const x=bgL.getContext('2d');
   x.fillStyle=l?'#e8e8ec':'#050506';x.fillRect(0,0,w,h);
   let g=x.createLinearGradient(0,h*.25,w*.65,h*.75);g.addColorStop(0,l?'rgba(255,255,255,.9)':'rgba(200,200,212,.17)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h);
@@ -421,12 +432,13 @@ function drawWave(t){
   knob.style.left=(prog*100)+'%'}
 
 function loop(t){
+  if(window.LMX&&LMX.busy){requestAnimationFrame(loop);return}   // идёт рендер в MP4: превью стоит, чтобы не мешать
   const dt=Math.min(.033,(t-tp)/1000||.016);tp=t;stepParts();paintPage(t);
   if(!$('#edit').hidden){
     const a=A0(),b=B0(),cur=au.currentTime,playing=!au.paused&&!!au.src;
     if(playing&&an){analyse(t);
       if(b>a&&cur>=b-.03)finishClip();
-      else if(cur>prevT&&cur-prevT<.5)for(const m of moments)if(m>prevT&&m<=cur)fireMoment()}
+      else if(cur>prevT&&cur-prevT<.5)for(const m of moments)if(m.t>prevT&&m.t<=cur)fireMoment(m)}
     else live*=Math.pow(.02,dt);
     if(au.src)prevT=au.currentTime;
     /* интро и аутро: видимость плеера и громкость идут по времени отрывка */
@@ -445,7 +457,7 @@ requestAnimationFrame(loop);
 
 /* ───────── проекты, экспорт, горячие клавиши ───────── */
 function saveProj(){const txt={};$$('[data-k]').forEach(e=>txt[e.dataset.k]=e.textContent);const p=projs();p.push({tpl,fmt,bg:$('#bgc').value,txt,name:txt.title,moments,glass:G,intro:IN(),outro:OUT(),bgs:galSel<3?galSel:-1,bl:+$('#bbl').value,dm:+$('#bdm').value});localStorage.ng_proj=JSON.stringify(p);const b=$('#svb');b.innerHTML=ic('check')+'Сохранено';setTimeout(()=>b.innerHTML=ic('folder')+'Сохранить',1600)}
-function exp(){$('#ov').hidden=false}
+function exp(){if(window.LMX)LMX.open();else $('#ov').hidden=false}
 let recT=0;
 function recMode(on=true){
   const e=$('#edit');$('#ov').hidden=true;clearInterval(recT);
