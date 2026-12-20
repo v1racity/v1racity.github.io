@@ -1,0 +1,17 @@
+{
+  "name": "liquidmusic",
+  "private": true,
+  "version": "2.0.0",
+  "description": "LIQUIDMUSIC — студия плееров с жидким стеклом (Glisse)",
+  "scripts": {
+    "build": "esbuild src/lg.jsx --bundle --minify --format=iife --target=es2020 --define:process.env.NODE_ENV=\\\"production\\\" --outfile=glisse.js"
+  },
+  "dependencies": {
+    "glisse": "^1.0.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
