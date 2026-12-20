@@ -137,9 +137,10 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidde
 .mk:hover{color:#fff}
 
 /* списки: моменты */
-.mom{display:flex;align-items:center;gap:6px;padding:7px 8px 7px 12px;margin-top:6px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);font-variant-numeric:tabular-nums;font-size:13px}
+.mom{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 8px 7px 12px;margin-top:6px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);font-variant-numeric:tabular-nums;font-size:13px}
 .mom b{flex:1;font-weight:600}.mom button{width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.12);cursor:pointer;display:grid;place-items:center;padding:0;transition:transform .35s var(--spring),background .2s}
 .mom button:hover{transform:scale(1.12);background:rgba(255,255,255,.26)}.mom button svg{width:13px;height:13px}
+.mom .msl{flex-basis:100%;padding:2px 4px 0 0}.mom .msl label{display:flex;justify-content:space-between;font-size:12px;opacity:.85;margin-top:4px}.mom .msl input[type=range]{margin:6px 0 4px}
 .mom.live{background:rgba(255,77,99,.3);border-color:rgba(255,120,135,.7)}
 .empty2{padding:14px;text-align:center;border-radius:16px;border:1px dashed rgba(255,255,255,.25);margin-top:8px;font-size:13px}
 .kbd{display:inline-block;padding:1px 7px;border-radius:7px;background:rgba(255,255,255,.16);font-size:12px;border:1px solid rgba(255,255,255,.22)}
