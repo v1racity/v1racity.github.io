@@ -20,19 +20,44 @@ const fillR=r=>r.style.setProperty('--p',((r.value-(r.min||0))/((r.max||100)-(r.
 document.addEventListener('input',e=>{if(e.target.type=='range')fillR(e.target)},true);
 
 /* ───────── жидкое стекло интерфейса (Glisse) ───────── */
-const GP={
-  card:{bend:1.2,depth:.42,dispersion:0,zoom:1,blur:9,saturate:1.3,fill:.05,rim:.75},
-  side:{bend:1,depth:.3,dispersion:0,zoom:1,blur:14,saturate:1.3,fill:.05,rim:.7},
-  dock:{bend:1.5,depth:.55,dispersion:0,zoom:1,blur:8,saturate:1.3,fill:.05,rim:.85},
-  icon:{bend:2.1,depth:.6,dispersion:.1,zoom:1.04,blur:5,saturate:1.25,fill:.05,rim:.9}};
-const mountLG=e=>{if(!e._lg&&window.LG)e._lg=LG.mount(e,GP[e.dataset.lg]||GP.card)};
+const UID={bend:1.6,edge:16,dispersion:.3,zoom:1,blur:0,fill:.04,rim:.7};
+const UIS=[['bend','Сила преломления',0,4,.05],['edge','Ширина края, px',0,60,1],['dispersion','Цветная кайма',0,2,.05],['zoom','Увеличение',.8,1.5,.01],['blur','Размытие, px',0,20,.5],['fill','Заливка (прозрачность)',0,.3,.01],['rim','Блик на ободе',0,1,.05]];
+let UI={...UID};try{UI={...UID,...JSON.parse(localStorage.lm_ui||'{}')}}catch{}
+const mountLG=e=>{if(!e._lg&&window.LG)e._lg=LG.mount(e,{...UI})};
+let TB,DM,EM;
+function syncRoot(){const r=document.documentElement.style;r.setProperty('--lg-glass-bend',UI.bend);r.setProperty('--lg-glass-dispersion',UI.dispersion);r.setProperty('--lg-rim-shine',UI.rim)}
+function applyUI(){syncRoot();$$('[data-lg]').forEach(e=>e._lg&&e._lg.update({...UI}));[TB,DM,EM].forEach(x=>x&&x.redraw())}
+$('#uis').innerHTML=UIS.map(([k,n,a,b,st])=>`<label>${n}<b id="uv_${k}"></b></label><input type="range" id="ui_${k}" min="${a}" max="${b}" step="${st}">`).join('');
+function syncUI(){UIS.forEach(([k])=>{const r=$('#ui_'+k);r.value=UI[k];fillR(r);$('#uv_'+k).textContent=(+UI[k]).toFixed(2)})}
+UIS.forEach(([k])=>$('#ui_'+k).oninput=e=>{UI[k]=+e.target.value;$('#uv_'+k).textContent=(+e.target.value).toFixed(2);try{localStorage.lm_ui=JSON.stringify(UI)}catch{}applyUI()});
+function openUI(){$('#uiset').hidden=false;mountLG($('#uiset'));syncUI()}
+function closeUI(){$('#uiset').hidden=true}
+function resetUI(){UI={...UID};try{localStorage.removeItem('lm_ui')}catch{}syncUI();applyUI()}
+syncRoot();
+function mountDock(){
+  if(TB||!window.LG)return;
+  TB=LG.mountTabBar($('#tabbar'),{label:'Разделы',value:'0',items:[{value:'0',label:'Шаблоны',d:P.grid},{value:'1',label:'Проекты',d:P.folder}],onChange:v=>setTab(+v)});
+  DM=LG.mountMenu($('#dmenu'),{label:'Меню',align:'end',items:[
+    {label:'Сменить тему',d:P.sun,onSelect:()=>theme({clientX:innerWidth/2,clientY:innerHeight-60})},
+    {label:'Стекло интерфейса',d:P.drop,onSelect:openUI},
+    {label:'Telegram',d:P.send,onSelect:()=>window.open('https://t.me/neirosamka','_blank','noopener')},
+    'separator',
+    {label:'Выйти из аккаунта',d:P.logout,destructive:true,onSelect:logout}]})}
+function mountEdMenu(){
+  if(EM||!window.LG)return;
+  EM=LG.mountMenu($('#edmenu'),{label:'Ещё',align:'end',items:[
+    {label:'Сохранить проект',d:P.folder,onSelect:saveProj},
+    {label:'Сохранить в MP4',d:P.download,onSelect:exp},
+    {label:'Сбросить стекло плеера',d:P.drop,onSelect:resetG},
+    'separator',
+    {label:'Выйти из аккаунта',d:P.logout,destructive:true,onSelect:logout}]})}
 
 /* ───────── навигация ───────── */
 function go(v){
   if(v!='edit'&&!au.paused){au.pause();setPlayUI(false)}
   $$('.view').forEach(e=>e.hidden=e.id!=v);$('#dock').hidden=v!='home';
   const el=$('#'+v);el.classList.remove('in');void el.offsetWidth;el.classList.add('in');
-  $$('#'+v+' [data-lg]').forEach(mountLG);if(v=='home')mountLG($('#dock'));
+  closeUI();$$('#'+v+' [data-lg]').forEach(mountLG);if(v=='home')mountDock();if(v=='edit')mountEdMenu();
   if(v=='apply')renderAgain();
 }
 function seg(el,cb){const b=[...el.querySelectorAll('button')];el.style.setProperty('--n',b.length);const sel=i=>{el.style.setProperty('--i',i);b.forEach((x,j)=>x.classList.toggle('on',i==j))};b.forEach((x,i)=>x.onclick=()=>{sel(i);cb&&cb(i)});sel(0);return sel}
@@ -75,14 +100,14 @@ function theme(e){
 
 /* ───────── главная ───────── */
 const NAMES=['Split layout','Centered artwork','Reversed split','Mini artwork'],SUBS=['обложка слева','обложка по центру','обложка справа','компактный'];
-const pv=n=>{const c='<rect rx="7" fill="url(#cg)"',L=(x,y,w,o=.5)=>`<rect x="${x}" y="${y}" width="${w}" height="5" rx="2.500" fill="currentColor" opacity="${o}"/>`;
- return `<svg class="pv" viewBox="0 0 100 100"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f5f9"/><stop offset=".55" stop-color="#8b90a0"/><stop offset="1" stop-color="#a30f22"/></linearGradient></defs><rect x="6" y="6" width="88" height="88" rx="18" fill="currentColor" opacity=".1" stroke="currentColor" stroke-opacity=".4"/>`+[
+const pv=n=>{const c='<rect rx="7" fill="currentColor" fill-opacity=".55"',L=(x,y,w,o=.5)=>`<rect x="${x}" y="${y}" width="${w}" height="5" rx="2.500" fill="currentColor" opacity="${o}"/>`;
+ return `<svg class="pv" viewBox="0 0 100 100"><rect x="6" y="6" width="88" height="88" rx="18" fill="currentColor" opacity=".1" stroke="currentColor" stroke-opacity=".4"/>`+[
  `${c} x="14" y="20" width="34" height="34"/>${L(54,24,32)}${L(54,34,22)}${L(14,64,72)}${L(30,78,40,.8)}`,
  `${c} x="34" y="14" width="32" height="32"/>${L(14,54,50)}${L(14,64,32)}${L(14,78,72)}${L(30,86,40,.8)}`,
  `${c} x="52" y="20" width="34" height="34"/>${L(14,24,32)}${L(14,34,22)}${L(14,64,72)}${L(30,78,40,.8)}`,
  `${c} x="14" y="16" width="20" height="20"/>${L(40,20,44)}${L(40,30,28)}${L(14,52,72)}${L(14,66,72)}${L(30,80,40,.8)}`][n]+'</svg>'};
 $('#grid').innerHTML=NAMES.map((n,i)=>`<div class="ap" style="--i:${i}"><div class="ico glass sh" data-lg="icon" onclick="openEd(${i})">${pv(i)}</div><span>${n}<small>${SUBS[i]}</small></span></div>`).join('');
-function setTab(i){$('#tpl').hidden=i!=0;$('#prj').hidden=i!=1;$$('#dock [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==i));const e=$(i?'#prj':'#tpl');e.classList.remove('in');void e.offsetWidth;e.classList.add('in');if(i==1)showProj();$$('#tpl [data-lg]').forEach(mountLG)}
+function setTab(i){$('#tpl').hidden=i!=0;$('#prj').hidden=i!=1;TB&&TB.set(String(i));const e=$(i?'#prj':'#tpl');e.classList.remove('in');void e.offsetWidth;e.classList.add('in');if(i==1)showProj();$$('#tpl [data-lg]').forEach(mountLG)}
 function tick(){const d=new Date(),t=d.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});$('#sbt').textContent=t;$('#clk').textContent=t;$('#dt').textContent=d.toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'})}tick();setInterval(tick,20000);
 const projs=()=>JSON.parse(localStorage.ng_proj||'[]');
 function showProj(){const p=projs();$('#prj').innerHTML=p.length?p.map((x,i)=>`<div class="glass sh proj"><span>${x.name||'Без названия'} <span class="dim">· ${NAMES[x.tpl]}</span></span><button class="btn" onclick="openEd(${x.tpl},${i})">Открыть</button></div>`).join(''):`<div class="empty dim">${ic('folder',40)}<b>Проектов пока нет</b><span>Сохраните видео из редактора, и оно появится здесь.</span></div>`}
@@ -98,15 +123,15 @@ const IN=()=>+$('#intro').value,OUT=()=>+$('#outro').value,A0=()=>+$('#st').valu
 let pl,wvc,wvx,knob,eTc,eTd,SW=[],wvwEl;
 
 /* настройки стекла плеера (всё это уходит в Glass как CSS-переменные) */
-const GDEF={variant:'clear',bend:1.7,depth:.55,zoom:1.06,dispersion:0,blur:2,saturate:1.15,fill:.04,rim:.85,gloss:.08,tint:''};
+const GDEF={variant:'clear',bend:2.2,edge:34,zoom:1,dispersion:.8,blur:0,saturate:1.1,fill:.03,rim:.85,tint:''};
 const GPRE=[
  ['iOS 26',{}],
- ['Хрусталь',{bend:2.8,depth:.8,zoom:1.12,dispersion:.35,blur:0,saturate:1.05,fill:.02,rim:1,gloss:.05}],
- ['Линза',{bend:1.7,depth:.55,zoom:1.29,dispersion:1.4,blur:0,saturate:1,fill:.03,rim:.9,gloss:.04}],
- ['Матовое',{variant:'regular',bend:1.2,depth:.4,zoom:1,dispersion:0,blur:14,saturate:1.3,fill:.1,rim:.6,gloss:.12}],
- ['Лёд',{bend:.9,depth:.3,zoom:1,dispersion:0,blur:6,saturate:1.4,fill:.16,rim:.7,gloss:.14,tint:'#9ec9ff'}]];
-const GSL1=[['bend','Сила преломления',0,4,.05],['depth','Глубина края',0,1,.01],['zoom','Увеличение',.8,1.8,.01],['dispersion','Радужная кайма',0,2,.05]];
-const GSL2=[['blur','Размытие, px',0,24,.5],['saturate','Насыщенность',.5,2,.05],['fill','Белая заливка',0,.4,.01],['rim','Блик на ободе',0,1,.05],['gloss','Глянец плеера',0,.4,.01]];
+ ['Хрусталь',{bend:3,edge:42,zoom:1.05,dispersion:1,fill:.02,rim:1}],
+ ['Линза',{bend:1.7,edge:60,zoom:1.29,dispersion:1.4,saturate:1,fill:.03,rim:.9}],
+ ['Матовое',{variant:'regular',bend:1.1,edge:22,zoom:1,dispersion:.1,blur:14,saturate:1.3,fill:.1,rim:.6}],
+ ['Лёд',{bend:.9,edge:18,zoom:1,dispersion:0,blur:6,saturate:1.4,fill:.14,rim:.7,tint:'#9ec9ff'}]];
+const GSL1=[['bend','Сила преломления',0,4,.05],['edge','Ширина края, px',0,90,1],['zoom','Увеличение',.8,1.8,.01],['dispersion','Цветная кайма',0,2,.05]];
+const GSL2=[['blur','Размытие, px',0,24,.5],['saturate','Насыщенность',.5,2,.05],['fill','Заливка (прозрачность)',0,.4,.01],['rim','Блик на ободе',0,1,.05]];
 let G={...GDEF};
 const gvSeg=seg($('#gvar'),i=>{G.variant=['clear','regular'][i];needG=true});
 const mkSl=(box,list)=>$(box).innerHTML=list.map(([k,n,a,b,s])=>`<label>${n}<b id="gv_${k}"></b></label><input type="range" id="g_${k}" min="${a}" max="${b}" step="${s}">`).join('');
@@ -117,7 +142,7 @@ $('#gpre').innerHTML=GPRE.map((p,i)=>`<button onclick="setG(GPRE[${i}][1])">${p[
 function setG(o){G={...GDEF,...o};
   [...GSL1,...GSL2].forEach(([k])=>{const r=$('#g_'+k);r.value=G[k];fillR(r);$('#gv_'+k).textContent=(+G[k]).toFixed(2)});
   gvSeg(G.variant=='regular'?1:0);if(G.tint)$('#gtint').value=G.tint;needG=true}
-function applyGlass(){needG=false;if(!pl)return;plLG&&plLG.update(G);pl.style.setProperty('--gt',G.gloss);pl.style.setProperty('--rim',G.rim)}
+function applyGlass(){needG=false;if(!pl)return;plLG&&plLG.update(G)}
 function resetG(){setG(GPRE[0][1])}
 
 /* ───────── плеер ───────── */
@@ -151,7 +176,8 @@ function openEd(t,pi){
     $$('[data-k]').forEach(e=>e.textContent=x.txt[e.dataset.k]||'');fmt=x.fmt;bgc.value=x.bg;
     moments=(x.moments||[]).slice();if(x.glass)setG(x.glass);
     if(x.intro!=null){$('#intro').value=x.intro;$('#outro').value=x.outro}}
-  $$('#edit input[type=range]').forEach(fillR);upIO();setFmt();drawMoments();
+  if(pi==null){$('#bbl').value=0;$('#bdm').value=12;pickBg(1)}
+  $$('#edit input[type=range]').forEach(fillR);upBg();upIO();setFmt();drawMoments();
 }
 function leaveEd(){go('home')}
 const edSeg=seg($('#ptabs'),i=>$$('.pane').forEach((p,j)=>p.classList.toggle('on',i==j)));
@@ -176,7 +202,7 @@ $('#cvIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Imag
 function setCover(){const c=$('#cov');if(!c||!cvImg)return;c.style.backgroundImage=`url(${cvImg.src})`;c.innerHTML='';c.style.opacity=1;
   const t=document.createElement('canvas');t.width=t.height=1;const g=t.getContext('2d');g.drawImage(cvImg,0,0,1,1);const d=g.getImageData(0,0,1,1).data;
   $('#pl').style.setProperty('--tint',`rgba(${d[0]},${d[1]},${d[2]},.55)`)}
-let bgImg=null,galSel=-1;const gal=[{src:'bg/rich-witch.jpg'}];
+let bgImg=null,galSel=-1;const gal=[{src:'bg/rich-witch.jpg'},{src:'bg/arcs.jpg'},{src:'bg/neon.jpg'}];
 function rebuildBg(){const pic=bgImg||cvImg,bbl=$('#bbl'),bdm=$('#bdm');if(!pic||!sc.width)return bc=null;bc=document.createElement('canvas');bc.width=sc.width;bc.height=sc.height;const x=bc.getContext('2d'),w=bc.width,h=bc.height,k=Math.max(w/pic.width,h/pic.height)*(1+bbl.value/250);
   x.filter=`blur(${w/12*bbl.value/40}px) brightness(${1-bdm.value/100}) saturate(1.3)`;x.drawImage(pic,(w-pic.width*k)/2,(h-pic.height*k)/2,pic.width*k,pic.height*k)}
 function drawGal(){$('#gal').innerHTML=`<button class="${galSel<0?'on':''}" onclick="pickBg(-1)">Нет</button>`+gal.map((g,i)=>`<button class="${galSel==i?'on':''}" style="background-image:url(${g.src})" onclick="pickBg(${i})"></button>`).join('')}

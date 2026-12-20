@@ -16,7 +16,7 @@
 <section id="apply" class="view" hidden>
   <div class="ap-wrap">
     <div class="brand st lg"><img class="bm" src="logo-mark.svg" alt=""><span class="bw"><i>LIQUID</i><b>MUSIC</b></span></div>
-    <p class="dim tag">Сайтик эксклюзивно для подписчиков SAMKACITY и ЧАТ SLUTTY</p>
+    <p class="dim tag">Студия плееров с жидким стеклом для TikTok-визуалайзеров</p>
     <div class="glass sh ap-card" data-lg="card">
       <h1>Доступ к студии</h1>
       <p class="dim">Оставьте заявку. Ответ придёт после проверки владельцем.</p>
@@ -29,12 +29,12 @@
       <p id="er" class="dim"></p>
       <div class="again" id="again" hidden><span class="dim" style="font-size:13px">Вы уже были одобрены<br><b id="agc"></b></span><button class="btn" onclick="reenter()"><span data-i="logout" style="transform:scaleX(-1)"></span>Войти снова</button></div>
     </div>
-    <div class="feat"><span><i data-i="drop"></i>www</span><span><i data-i="wave"></i>samkacity</span><span><i data-i="bolt"></i>com</span></div>
+    <div class="feat"><span><i data-i="drop"></i>Жидкое стекло</span><span><i data-i="wave"></i>Реакция на бит</span><span><i data-i="bolt"></i>Ключевые моменты</span></div>
   </div>
 </section>
 
 <section id="home" class="view" hidden>
-  <div class="sb"><div class="brand sm"><img class="bm" src="logo-mark.svg" alt=""><span class="bw"><i>LIQUID</i><b>MUSIC</b></span></div><i style="flex:1"></i><b id="sbt"></b><span data-i="wifi"></span><span class="bat"></span><button class="btn" onclick="logout()" title="Выйти из аккаунта"><span data-i="logout"></span>Выйти</button></div>
+  <div class="sb"><div class="brand sm"><img class="bm" src="logo-mark.svg" alt=""><span class="bw"><i>LIQUID</i><b>MUSIC</b></span></div><i style="flex:1"></i><b id="sbt"></b><span data-i="wifi"></span><span class="bat"></span><button class="btn" onclick="openUI()" title="Настройки стекла интерфейса"><span data-i="drop"></span>Стекло</button><button class="btn" onclick="logout()" title="Выйти из аккаунта"><span data-i="logout"></span>Выйти</button></div>
   <div class="wid glass sh" data-lg="card"><div><div class="big" id="clk"></div><div class="dim" id="dt"></div></div><div style="text-align:right"><h1>Студия</h1><div class="dim">Выберите шаблон плеера</div></div></div>
   <div id="tpl"><div class="icons" id="grid"></div></div>
   <div id="prj" hidden></div>
@@ -42,7 +42,7 @@
 
 <section id="edit" class="view" hidden>
   <div class="glass side sh" data-lg="side">
-    <div class="row"><button class="btn" onclick="leaveEd()"><span data-i="chevl"></span>Назад</button><button class="btn" id="svb" onclick="saveProj()"><span data-i="folder"></span>Сохранить</button></div>
+    <div class="row"><button class="btn" onclick="leaveEd()"><span data-i="chevl"></span>Назад</button><button class="btn" id="svb" onclick="saveProj()"><span data-i="folder"></span>Сохранить</button><div id="edmenu" style="margin-left:auto"></div></div>
     <div class="nav" id="ptabs"><button><span data-i="music"></span>Песня</button><button><span data-i="bolt"></span>Моменты</button><button><span data-i="layout"></span>Формат</button><button><span data-i="drop"></span>Стекло</button><button><span data-i="image"></span>Фон</button><button><span data-i="type"></span>Шрифт</button></div>
 
     <div class="pane on"><h4>Трек</h4><button class="btn" style="width:100%;justify-content:center" onclick="song.click()"><span data-i="music"></span>Загрузить песню</button><input id="song" type="file" accept="audio/*">
@@ -100,13 +100,8 @@
   </div>
 </section>
 
-<nav class="dock glass sh" id="dock" data-lg="dock" hidden>
-  <button data-t="0" class="on" onclick="setTab(0)" aria-label="Шаблоны"><span data-i="grid"></span></button>
-  <button data-t="1" onclick="setTab(1)" aria-label="Проекты"><span data-i="folder"></span></button>
-  <button onclick="theme(event)" aria-label="Тема"><span data-i="sun"></span></button>
-  <a href="https://t.me/neirosamka" target="_blank" rel="noopener" aria-label="Telegram"><span data-i="send"></span></a>
-  <i></i>
-  <button onclick="logout()" aria-label="Выйти из аккаунта" title="Выйти из аккаунта"><span data-i="logout"></span></button></nav>
+<div class="dock" id="dock" hidden><div id="tabbar"></div><div id="dmenu"></div></div>
+<div class="uiset glass" id="uiset" data-lg="card" hidden><button class="btn ib sm x" onclick="closeUI()" aria-label="Закрыть"><span data-i="x"></span></button><h3>Стекло интерфейса</h3><p class="dim hint" style="margin:0 0 4px">Иконки, карточки, панели и плеер в студии. Меняется сразу.</p><div id="uis"></div><button class="btn" style="margin-top:16px" onclick="resetUI()">Сбросить</button></div>
 <div class="ov" id="ov" hidden><div class="glass"><h1 style="font-size:26px">Экспорт в MP4</h1><p class="dim">Рендер видео появится в следующей версии.</p><button class="btn main" onclick="ov.hidden=true">Понятно</button></div></div>
 
 <script src="glisse.js"></script>
