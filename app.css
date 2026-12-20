@@ -284,3 +284,9 @@ html{-webkit-text-size-adjust:100%}
   .proj>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:8px}
   .uiset{left:12px;right:12px;width:auto;top:calc(62px + env(safe-area-inset-top));max-height:calc(100dvh - 90px)}
 }
+
+/* закрытие панелей и удаление аккаунта */
+.uiset .x{position:sticky;top:6px;float:right;margin:-8px -8px 0 8px;z-index:5}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+.danger{margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.16)}
+.danger-b{background:#7a1020;border-color:transparent;color:#fff}

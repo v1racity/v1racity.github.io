@@ -124,7 +124,19 @@ async function homePoll(){
 setInterval(homePoll,12000);
 function openInbox(){closeUI();const e=$('#inbox'),a=acc();e.hidden=false;mountLG(e);
   $('#acc').innerHTML=`Учётная запись <b>${esc(a.id)}</b><br>Telegram: ${esc(a.tg||'—')} · TikTok: ${esc(a.tt||'—')}`;loadThread()}
-function closeInbox(){const e=$('#inbox');if(e)e.hidden=true}
+function closeInbox(){const e=$('#inbox');if(e){e.hidden=true;delAsk(false)}}
+function delAsk(on){$('#delbox').hidden=!on;$('#delask').hidden=on;$('#delgo').disabled=false}
+/* удаление учётной записи: на сервере и на этом устройстве */
+async function deleteAcc(){
+  const b=$('#delgo');b.disabled=true;
+  try{const d=await post('/delete',{code:localStorage.ng_ok,key:localStorage.ng_key||''});
+    if(d.error&&d.error!='not found'){toast(d.error=='banned'?'Доступ закрыт владельцем':'Не удалось удалить');b.disabled=false;return}
+  }catch{toast('Нет связи с сервером. Попробуйте ещё раз.');b.disabled=false;return}
+  clearInterval(waitTimer);['ng_ok','ng_key','ng_code','ng_last','ng_lkey','lm_acc','lm_seen','ng_proj'].forEach(k=>localStorage.removeItem(k));
+  closeInbox();newApp();go('apply');toast('Аккаунт удалён')}
+/* панели закрываются крестиком, кнопкой «Закрыть», клавишей Esc и касанием вне панели */
+addEventListener('keydown',e=>{if(e.key=='Escape'){closeUI();closeInbox()}});
+addEventListener('pointerdown',e=>{if(!e.target.closest('.uiset,.sb,.dock,.ov')){closeUI();closeInbox()}});
 async function loadThread(){
   try{const d=await api('/thread?'+auth(localStorage.ng_ok,localStorage.ng_key)),m=d.msgs||[],t=$('#thr');
     t.innerHTML=m.length?m.map(x=>`<div class="m ${x.from=='user'?'me':''}">${esc(x.text)}<small>${x.from=='user'?'Вы':'Студия'} · ${new Date(x.ts).toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small></div>`).join(''):'<div class="empty2 dim">Сообщений пока нет. Напишите владельцу, если нужна помощь.</div>';
