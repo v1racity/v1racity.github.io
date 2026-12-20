@@ -231,7 +231,7 @@ function openEd(t,pi){
   build();go('edit');edSeg(0);$$('#ptabs button')[0].click();
   if(pi!=null){const x=projs()[pi];
     $$('[data-k]').forEach(e=>e.textContent=x.txt[e.dataset.k]||'');fmt=x.fmt;bgc.value=x.bg;
-    moments=(x.moments||[]).slice();if(x.glass)setG(x.glass);
+    moments=normMoments(x.moments);if(x.glass)setG(x.glass);
     if(x.intro!=null){$('#intro').value=x.intro;$('#outro').value=x.outro}
     if(x.bgs!=null){$('#bbl').value=x.bl;$('#bdm').value=x.dm;pickBg(x.bgs)}else pickBg(1)}
   if(pi==null){$('#bbl').value=0;$('#bdm').value=12;pickBg(1)}
@@ -356,16 +356,23 @@ au.onended=()=>finishClip();au.onerror=()=>{if(au.src)toast('Не удалось
 function addMoment(t){
   if(t==null){if(!au.src){toast('Сначала загрузите песню');return}t=au.currentTime}
   t=+(+t).toFixed(2);
-  if(moments.some(m=>Math.abs(m-t)<.12)){toast('Здесь уже есть момент');return}
-  moments.push(t);moments.sort((x,y)=>x-y);drawMoments();toast('Момент на '+fm3(t))}
+  if(moments.some(m=>Math.abs(m.t-t)<.12)){toast('Здесь уже есть момент');return}
+  moments.push({t,p:+$('#mpow').value,f:+$('#mfl').value});moments.sort((x,y)=>x.t-y.t);drawMoments();toast('Момент на '+fm3(t))}
+/* момент = {t: время, p: сила встряски, f: яркость вспышки}; в старых проектах моменты были просто числами */
+function normMoments(list){const dp=+$('#mpow').value,df=+$('#mfl').value;
+  return (list||[]).map(m=>typeof m=='number'?{t:m,p:dp,f:df}:{t:+m.t||0,p:Number.isFinite(+m.p)?+m.p:dp,f:Number.isFinite(+m.f)?+m.f:df}).sort((x,y)=>x.t-y.t)}
+function setMP(i,v){moments[i].p=+v;const e=$('#mpv'+i);if(e)e.textContent=(+v).toFixed(1)}
+function setMF(i,v){moments[i].f=+v;const e=$('#mfv'+i);if(e)e.textContent=Math.round(v*100)+'%'}
+function hitM(i){fireMoment(moments[i])}
 function drawMoments(){
   const a=A0(),b=B0();
-  $('#mlist').innerHTML=moments.length?moments.map((m,i)=>`<div class="mom"><b>${fm3(m)}</b><button title="Прослушать" onclick="previewMoment(${i})">${ic('play')}</button><button title="−0,1 с" onclick="nudgeM(${i},-.1)">${ic('minus')}</button><button title="+0,1 с" onclick="nudgeM(${i},.1)">${ic('plus')}</button><button title="Удалить" onclick="delM(${i})">${ic('x')}</button></div>`).join(''):`<div class="empty2 dim">Моментов пока нет</div>`;
-  $('#tlm').innerHTML=b>a?moments.filter(m=>m>=a&&m<=b).map(m=>`<div class="mk" style="left:${(m-a)/(b-a)*100}%" onpointerdown="event.stopPropagation()" onclick="seekTo(${m})" title="${fm3(m)}"><svg viewBox="0 0 24 24"><path d="${P.bolt}"/></svg></div>`).join(''):''}
-function previewMoment(i){seekTo(moments[i]-1.4);if(au.paused)toggle()}
-function nudgeM(i,d){moments[i]=+Math.max(0,moments[i]+d).toFixed(2);moments.sort((x,y)=>x-y);drawMoments()}
+  $('#mlist').innerHTML=moments.length?moments.map((m,i)=>`<div class="mom"><b>${fm3(m.t)}</b><button title="Прослушать" onclick="previewMoment(${i})">${ic('play')}</button><button title="Проверить удар" onclick="hitM(${i})">${ic('bolt')}</button><button title="−0,1 с" onclick="nudgeM(${i},-.1)">${ic('minus')}</button><button title="+0,1 с" onclick="nudgeM(${i},.1)">${ic('plus')}</button><button title="Удалить" onclick="delM(${i})">${ic('x')}</button><div class="msl"><label>Встряска<b id="mpv${i}">${(+m.p).toFixed(1)}</b></label><input type="range" min=".1" max="5" step=".1" value="${m.p}" aria-label="Сила встряски" oninput="setMP(${i},this.value)"><label>Вспышка<b id="mfv${i}">${Math.round(m.f*100)}%</b></label><input type="range" min="0" max="1" step=".05" value="${m.f}" aria-label="Яркость вспышки" oninput="setMF(${i},this.value)"></div></div>`).join(''):`<div class="empty2 dim">Моментов пока нет</div>`;
+  $('#tlm').innerHTML=b>a?moments.filter(m=>m.t>=a&&m.t<=b).map(m=>`<div class="mk" style="left:${(m.t-a)/(b-a)*100}%" onpointerdown="event.stopPropagation()" onclick="seekTo(${m.t})" title="${fm3(m.t)} · встряска ${(+m.p).toFixed(1)}"><svg viewBox="0 0 24 24"><path d="${P.bolt}"/></svg></div>`).join(''):'';
+  $$('#mlist input[type=range]').forEach(fillR)}
+function previewMoment(i){seekTo(moments[i].t-1.4);if(au.paused)toggle()}
+function nudgeM(i,d){moments[i].t=+Math.max(0,moments[i].t+d).toFixed(2);moments.sort((x,y)=>x.t-y.t);drawMoments()}
 function delM(i){moments.splice(i,1);drawMoments()}
-function fireMoment(){const p=+$('#mpow').value;onHit(p,false);flash=Math.max(flash,+$('#mfl').value);kick=1}
+function fireMoment(m){const p=m?m.p:+$('#mpow').value,f=m?m.f:+$('#mfl').value;onHit(p,false);flash=Math.max(flash,f);kick=1}
 
 /* ───────── кадр ───────── */
 let bgL=null;
@@ -426,7 +433,7 @@ function loop(t){
     const a=A0(),b=B0(),cur=au.currentTime,playing=!au.paused&&!!au.src;
     if(playing&&an){analyse(t);
       if(b>a&&cur>=b-.03)finishClip();
-      else if(cur>prevT&&cur-prevT<.5)for(const m of moments)if(m>prevT&&m<=cur)fireMoment()}
+      else if(cur>prevT&&cur-prevT<.5)for(const m of moments)if(m.t>prevT&&m.t<=cur)fireMoment(m)}
     else live*=Math.pow(.02,dt);
     if(au.src)prevT=au.currentTime;
     /* интро и аутро: видимость плеера и громкость идут по времени отрывка */
