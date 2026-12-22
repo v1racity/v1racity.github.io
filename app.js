@@ -203,6 +203,7 @@ function applyGlass(){needG=false;if(!pl)return;plLG&&plLG.update(G)}
 function resetG(){setG(GPRE[0][1])}
 
 /* ───────── плеер ───────── */
+function addShines(){[['#cov','shc'],['#pl','shp']].forEach(([q,id])=>{const e=$(q);if(!e||$('#'+id))return;const s=document.createElement('i');s.id=id;s.className='shn';s.innerHTML='<i></i>';e.appendChild(s)})}
 function build(){
   plLG&&plLG.destroy();plLG=null;
   pw.innerHTML=`<div class="pl t${tpl}" id="pl">
@@ -220,22 +221,23 @@ function build(){
   pl.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,c=au.currentTime;
     if(a=='play')toggle();else if(a=='prev')seekTo(c-A0()>3?A0():c-5);else if(a=='next')seekTo(c+5);else if(a=='rep'){loopOn=!loopOn;$('#loopc').checked=loopOn;b.classList.toggle('on',loopOn)}};
   scrubber(wvwEl);new ResizeObserver(fitWave).observe(wvwEl);fitWave();
-  if(cvImg)setCover();applyF();setPlayUI(!au.paused);needG=true;
+  if(cvImg)setCover();else addShines();applyF();applyOutline();setPlayUI(!au.paused);needG=true;
   plLG=window.LG?LG.mount(pl,G):null;
 }
 function fitWave(){if(!wvc)return;const d=Math.min(2,devicePixelRatio||1);wvc.width=Math.max(2,Math.round(wvwEl.clientWidth*d));wvc.height=Math.max(2,Math.round(wvwEl.clientHeight*d))}
 function setPlayUI(p){const b=$('#pb');if(b)b.innerHTML=ic(p?'pause':'play');$('#tlp').innerHTML=ic(p?'pause':'play',18);$('#tlp').setAttribute('aria-label',p?'Пауза':'Воспроизвести')}
 
 function openEd(t,pi){
-  tpl=t;moments=[];setG({});pos=0;
+  tpl=t;moments=[];setG({});pos=0;FX=fxClone(FXDEF);shines=[];swayT=0;
   build();go('edit');edSeg(0);$$('#ptabs button')[0].click();
   if(pi!=null){const x=projs()[pi];
     $$('[data-k]').forEach(e=>e.textContent=x.txt[e.dataset.k]||'');fmt=x.fmt;bgc.value=x.bg;
     moments=normMoments(x.moments);if(x.glass)setG(x.glass);
+    if(x.fx)for(const k in FX)Object.assign(FX[k],x.fx[k]);else FX.sway.on=false;
     if(x.intro!=null){$('#intro').value=x.intro;$('#outro').value=x.outro}
     if(x.bgs!=null){$('#bbl').value=x.bl;$('#bdm').value=x.dm;pickBg(x.bgs)}else pickBg(1)}
   if(pi==null){$('#bbl').value=0;$('#bdm').value=12;pickBg(1)}
-  $$('#edit input[type=range]').forEach(fillR);upBg();upIO();setFmt();drawMoments();
+  $$('#edit input[type=range]').forEach(fillR);upBg();upIO();setFmt();drawMoments();fxUI();
 }
 function leaveEd(){go('home')}
 const edSeg=seg($('#ptabs'),i=>$$('.pane').forEach((p,j)=>p.classList.toggle('on',i==j)));
@@ -244,20 +246,21 @@ function setFmt(){const r={'1/1':1,'9/16':.5625,'16/9':1.7778}[fmt];stage.style.
 function fit(){sc.width=stage.clientWidth;sc.height=stage.clientHeight;pcv.width=innerWidth;pcv.height=innerHeight;bgL=null;rebuildBg()}
 new ResizeObserver(()=>{if(!$('#edit').hidden)fit()}).observe(stage);addEventListener('resize',()=>{pcv.width=innerWidth;pcv.height=innerHeight;bgL=null});
 function place(){const d=fmt=='16/9'?[pos,0]:fmt=='9/16'?[0,pos]:[0,0];
-  pw.style.transform=`translate(${d[0]+S.px[0]}px,${d[1]+S.py[0]}px) scale(${1+S.ps[0]}) rotate(${S.pr[0]}deg)`;pw.style.cursor=fmt=='1/1'?'default':'grab';pw.style.touchAction=fmt=='1/1'?'auto':'none'}
+  const w=swayAt(swayT),W=pw.offsetWidth;
+  pw.style.transform=`translate(${d[0]+S.px[0]+w.x*W}px,${d[1]+S.py[0]+w.y*W}px) perspective(${W*2.6}px) rotateX(${w.rx}deg) rotateY(${w.ry}deg) rotate(${S.pr[0]+w.rz}deg) scale(${1+S.ps[0]})`;pw.style.cursor=fmt=='1/1'?'default':'grab';pw.style.touchAction=fmt=='1/1'?'auto':'none'}
 let sx0,sp0;pw.onpointerdown=e=>{if(fmt=='1/1'||e.target.isContentEditable||e.target.closest('input,[data-nodrag]'))return;dragging=1;sx0=fmt=='16/9'?e.clientX:e.clientY;sp0=pos;pw.setPointerCapture(e.pointerId)};
 pw.onpointermove=e=>{if(!dragging)return;const lim=(fmt=='16/9'?stage.clientWidth-pw.offsetWidth:stage.clientHeight-pw.offsetHeight)/2;pos=Math.max(-lim,Math.min(lim,sp0+(fmt=='16/9'?e.clientX:e.clientY)-sx0))};
 pw.onpointerup=()=>dragging=0;
 
 /* ───────── скорость, интро/аутро, настройки ───────── */
 $('#sp').oninput=()=>{$('#spv').textContent=(+$('#sp').value).toFixed(2)+'x';au.playbackRate=+$('#sp').value};
-function upIO(){$('#v13').textContent=IN().toFixed(1)+' с';$('#v14').textContent=OUT().toFixed(1)+' с';$('#v15').textContent=(+$('#mpow').value).toFixed(1);$('#v16').textContent=Math.round($('#mfl').value*100)+'%'}
-['intro','outro','mpow','mfl'].forEach(i=>$('#'+i).addEventListener('input',upIO));
+function upIO(){$('#v13').textContent=IN().toFixed(1)+' с';$('#v14').textContent=OUT().toFixed(1)+' с';$('#v15').textContent=(+$('#mpow').value).toFixed(1);$('#v16').textContent=Math.round($('#mfl').value*100)+'%';$('#v17').textContent=fxPct($('#mcs').value);$('#v18').textContent=fxPct($('#mps').value)}
+['intro','outro','mpow','mfl','mcs','mps'].forEach(i=>$('#'+i).addEventListener('input',upIO));
 $('#loopc').onchange=e=>{loopOn=e.target.checked;$('#brep')&&$('#brep').classList.toggle('on',loopOn)};
 
 /* ───────── обложка, цвет, фон, шрифт ───────── */
 $('#cvIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{cvImg=im;setCover();rebuildBg();toast('Обложка загружена. Фоном её можно сделать во вкладке «Фон»')};im.src=URL.createObjectURL(f);e.target.value=''};
-function setCover(){const c=$('#cov');if(!c||!cvImg)return;c.style.backgroundImage=`url(${cvImg.src})`;c.innerHTML='';c.style.opacity=1;
+function setCover(){const c=$('#cov');if(!c||!cvImg)return;c.style.backgroundImage=`url(${cvImg.src})`;c.innerHTML='';c.style.opacity=1;addShines();
   const t=document.createElement('canvas');t.width=t.height=1;const g=t.getContext('2d');g.drawImage(cvImg,0,0,1,1);const d=g.getImageData(0,0,1,1).data;
   $('#pl').style.setProperty('--tint',`rgba(${d[0]},${d[1]},${d[2]},.55)`)}
 let bgImg=null,galSel=-1;const gal=[{src:'bg/rich-witch.jpg'},{src:'bg/arcs.jpg'},{src:'bg/neon.jpg'}];
@@ -341,7 +344,7 @@ function toggle(){
   ensureAudio();ac.resume();
   if(au.paused){const a=A0(),b=B0();let c=au.currentTime;
     if(c<a-.05||c>=b-.08){seekTo(a);c=a}
-    if(c-a<IN()*.7)vis=0;          // начало: плеер «открывается» заново
+    if(c-a<IN()*.7){vis=0;swayT=0}          // начало: плеер «открывается» заново
     fade.gain.cancelScheduledValues(0);fade.gain.value=gainAt(c);prevT=c;
     au.play().catch(()=>{});setPlayUI(true)}
   else{au.pause();setPlayUI(false)}}
@@ -357,31 +360,37 @@ function addMoment(t){
   if(t==null){if(!au.src){toast('Сначала загрузите песню');return}t=au.currentTime}
   t=+(+t).toFixed(2);
   if(moments.some(m=>Math.abs(m.t-t)<.12)){toast('Здесь уже есть момент');return}
-  moments.push({t,p:+$('#mpow').value,f:+$('#mfl').value});moments.sort((x,y)=>x.t-y.t);drawMoments();toast('Момент на '+fm3(t))}
-/* момент = {t: время, p: сила встряски, f: яркость вспышки}; в старых проектах моменты были просто числами */
-function normMoments(list){const dp=+$('#mpow').value,df=+$('#mfl').value;
-  return (list||[]).map(m=>typeof m=='number'?{t:m,p:dp,f:df}:{t:+m.t||0,p:Number.isFinite(+m.p)?+m.p:dp,f:Number.isFinite(+m.f)?+m.f:df}).sort((x,y)=>x.t-y.t)}
-function setMP(i,v){moments[i].p=+v;const e=$('#mpv'+i);if(e)e.textContent=(+v).toFixed(1)}
-function setMF(i,v){moments[i].f=+v;const e=$('#mfv'+i);if(e)e.textContent=Math.round(v*100)+'%'}
+  moments.push({t,...momDef()});moments.sort((x,y)=>x.t-y.t);drawMoments();toast('Момент на '+fm3(t))}
+/* момент = время t и набор эффектов: p встряска, f вспышка, cs блик по обложке, ps блик по плееру (0 = выключено) */
+const MFX=[['p','Встряска',0,5,.1,v=>(+v).toFixed(1),'mpow'],['f','Вспышка',0,1,.05,fxPct,'mfl'],['cs','Блик по обложке',0,1,.05,fxPct,'mcs'],['ps','Блик по плееру',0,1,.05,fxPct,'mps']];
+const momDef=()=>Object.fromEntries(MFX.map(x=>[x[0],+$('#'+x[6]).value]));
+/* старые проекты: моменты были числами или без бликов */
+function normMoments(list){const d=momDef();
+  return (list||[]).map(m=>{const o=typeof m=='number'?{t:m}:m,r={t:+o.t||0};
+    for(const [k] of MFX)r[k]=Number.isFinite(+o[k])?+o[k]:(k=='cs'||k=='ps')?0:d[k];return r}).sort((x,y)=>x.t-y.t)}
+function setM(i,j,v){const x=MFX[j];moments[i][x[0]]=+v;const e=$('#m'+x[0]+i);if(e)e.textContent=+v?x[5](v):'выкл'}
 function hitM(i){fireMoment(moments[i])}
 function drawMoments(){
   const a=A0(),b=B0();
-  $('#mlist').innerHTML=moments.length?moments.map((m,i)=>`<div class="mom"><b>${fm3(m.t)}</b><button title="Прослушать" onclick="previewMoment(${i})">${ic('play')}</button><button title="Проверить удар" onclick="hitM(${i})">${ic('bolt')}</button><button title="−0,1 с" onclick="nudgeM(${i},-.1)">${ic('minus')}</button><button title="+0,1 с" onclick="nudgeM(${i},.1)">${ic('plus')}</button><button title="Удалить" onclick="delM(${i})">${ic('x')}</button><div class="msl"><label>Встряска<b id="mpv${i}">${(+m.p).toFixed(1)}</b></label><input type="range" min=".1" max="5" step=".1" value="${m.p}" aria-label="Сила встряски" oninput="setMP(${i},this.value)"><label>Вспышка<b id="mfv${i}">${Math.round(m.f*100)}%</b></label><input type="range" min="0" max="1" step=".05" value="${m.f}" aria-label="Яркость вспышки" oninput="setMF(${i},this.value)"></div></div>`).join(''):`<div class="empty2 dim">Моментов пока нет</div>`;
-  $('#tlm').innerHTML=b>a?moments.filter(m=>m.t>=a&&m.t<=b).map(m=>`<div class="mk" style="left:${(m.t-a)/(b-a)*100}%" onpointerdown="event.stopPropagation()" onclick="seekTo(${m.t})" title="${fm3(m.t)} · встряска ${(+m.p).toFixed(1)}"><svg viewBox="0 0 24 24"><path d="${P.bolt}"/></svg></div>`).join(''):'';
+  $('#mlist').innerHTML=moments.length?moments.map((m,i)=>`<div class="mom"><b>${fm3(m.t)}</b><button title="Прослушать" onclick="previewMoment(${i})">${ic('play')}</button><button title="Проверить момент" onclick="hitM(${i})">${ic('bolt')}</button><button title="−0,1 с" onclick="nudgeM(${i},-.1)">${ic('minus')}</button><button title="+0,1 с" onclick="nudgeM(${i},.1)">${ic('plus')}</button><button title="Удалить" onclick="delM(${i})">${ic('x')}</button><div class="msl">${MFX.map(([k,n,lo,hi,st,f],j)=>`<label>${n}<b id="m${k}${i}">${m[k]?f(m[k]):'выкл'}</b></label><input type="range" min="${lo}" max="${hi}" step="${st}" value="${m[k]}" aria-label="${n}" oninput="setM(${i},${j},this.value)">`).join('')}</div></div>`).join(''):`<div class="empty2 dim">Моментов пока нет</div>`;
+  $('#tlm').innerHTML=b>a?moments.filter(m=>m.t>=a&&m.t<=b).map(m=>`<div class="mk" style="left:${(m.t-a)/(b-a)*100}%" onpointerdown="event.stopPropagation()" onclick="seekTo(${m.t})" title="${fm3(m.t)}"><svg viewBox="0 0 24 24"><path d="${P.bolt}"/></svg></div>`).join(''):'';
   $$('#mlist input[type=range]').forEach(fillR)}
 function previewMoment(i){seekTo(moments[i].t-1.4);if(au.paused)toggle()}
 function nudgeM(i,d){moments[i].t=+Math.max(0,moments[i].t+d).toFixed(2);moments.sort((x,y)=>x.t-y.t);drawMoments()}
 function delM(i){moments.splice(i,1);drawMoments()}
-function fireMoment(m){const p=m?m.p:+$('#mpow').value,f=m?m.f:+$('#mfl').value;onHit(p,false);flash=Math.max(flash,f);kick=1}
+let shines=[],swayT=0;
+function fireMoment(m){m=m||momDef();if(m.p>0){onHit(m.p,false);kick=1}flash=Math.max(flash,m.f);if(m.cs||m.ps)shines.push({t:performance.now()/1000,cs:m.cs,ps:m.ps})}
+function stepShines(){const now=performance.now()/1000;shines=shines.filter(s=>now-s.t<SHINE_DUR);
+  const s=shines[shines.length-1],p=s?(now-s.t)/SHINE_DUR:0;setShineEl($('#shc'),p,s?s.cs:0);setShineEl($('#shp'),p,s?s.ps*PLAYER_SHINE:0)}
 
 /* ───────── кадр ───────── */
 let bgL=null;
 const parts=Array.from({length:innerWidth<700?110:240},()=>({x:Math.random(),y:Math.random(),v:.00007+Math.random()*.00035,l:6+Math.random()*34,a:.1+Math.random()*.6,r:Math.random()<.2}));
 const gl=Array.from({length:9},()=>({x:Math.random(),y:Math.random(),p:Math.random()*6,s:5+Math.random()*9}));
 function stepParts(){for(const p of parts){p.x+=p.v;p.y+=p.v*.28;if(p.x>1.05){p.x=-.05;p.y=Math.random()}if(p.y>1.05)p.y=-.05}}
-function drawParts(c,w,h,t,l){const k=Math.max(.8,w/1280);c.lineCap='round';c.strokeStyle=l?'#6f7080':'#fff';
+function drawParts(c,w,h,t,l,c1,c2){const k=Math.max(.8,w/1280);c.lineCap='round';c.strokeStyle=l?'#6f7080':c1||'#fff';
   for(const p of parts){c.globalAlpha=p.a*(l?.55:1);c.lineWidth=(p.r?1.6:.9)*k;c.beginPath();c.moveTo(p.x*w,p.y*h);c.lineTo(p.x*w+p.l*k*.96,p.y*h+p.l*k*.28);c.stroke()}
-  c.strokeStyle=l?'#999bab':'#fff';c.lineWidth=1.4;for(const s of gl){const a=Math.abs(Math.sin(t/900+s.p)),x=s.x*w,y=s.y*h,r=s.s*(.5+a)*k;c.globalAlpha=a;c.beginPath();c.moveTo(x-r,y);c.lineTo(x+r,y);c.moveTo(x,y-r);c.lineTo(x,y+r);c.stroke()}c.globalAlpha=1}
+  c.strokeStyle=l?'#999bab':c2||'#fff';c.lineWidth=1.4;for(const s of gl){const a=Math.abs(Math.sin(t/900+s.p)),x=s.x*w,y=s.y*h,r=s.s*(.5+a)*k;c.globalAlpha=a;c.beginPath();c.moveTo(x-r,y);c.lineTo(x+r,y);c.moveTo(x,y-r);c.lineTo(x,y+r);c.stroke()}c.globalAlpha=1}
 function mkBg(l){const w=pcv.width,h=pcv.height;bgL=document.createElement('canvas');bgL.width=w;bgL.height=h;bgL.th=l;const x=bgL.getContext('2d');
   x.fillStyle=l?'#e8e8ec':'#050506';x.fillRect(0,0,w,h);
   let g=x.createLinearGradient(0,h*.25,w*.65,h*.75);g.addColorStop(0,l?'rgba(255,255,255,.9)':'rgba(200,200,212,.17)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h);
@@ -394,9 +403,10 @@ function paintPage(t){const l=document.documentElement.dataset.t=='l';if(!bgL||b
   blob(px,w*(.5+.12*Math.sin(k*.11)),h*.98,R*.4,l?'rgba(160,80,200,.1)':'rgba(120,50,170,.14)');
   px.globalCompositeOperation='source-over';drawParts(px,w,h,t,l)}
 function paintStage(t){const w=sc.width,h=sc.height;sx.fillStyle=$('#bgc').value;sx.fillRect(0,0,w,h);
-  sx.save();sx.translate(w/2+S.bx[0],h/2+S.by[0]);const z=1.12+S.bs[0];sx.scale(z,z);sx.translate(-w/2,-h/2);
+  const sw=swayAt(swayT);sx.save();sx.translate(w/2+S.bx[0]+sw.bx*w,h/2+S.by[0]+sw.by*w);sx.rotate(sw.br*Math.PI/180);const z=1.12+S.bs[0]+(FX.sway.on?.04*FX.sway.bg:0);sx.scale(z,z);sx.translate(-w/2,-h/2);
   if(bc)sx.drawImage(bc,0,0);else{const r=sx.createRadialGradient(w*.75,h*.8,0,w*.75,h*.8,Math.max(w,h)*.6);r.addColorStop(0,'rgba(140,10,26,.42)');r.addColorStop(1,'rgba(140,10,26,0)');sx.fillStyle=r;sx.fillRect(0,0,w,h)}
-  sx.restore();sx.save();sx.translate(S.fx[0],S.fy[0]);drawParts(sx,w,h,t,false);sx.restore()}
+  sx.restore();sx.save();sx.translate(S.fx[0],S.fy[0]);
+  if(FX.bg.type=='snow')drawParts(sx,w,h,t,false,FX.bg.c1,FX.bg.c2);else if(FX.bg.type!='none')drawBgObjects(sx,w,h,swayT*1000);sx.restore()}
 /* физика: плеер, интерфейс, фон и снег двигаются с разной жёсткостью, поэтому появляется глубина */
 const S={},K={px:[170,15],py:[170,15],pr:[150,13],ps:[190,16],ix:[80,10],iy:[80,10],bx:[55,8],by:[55,8],bs:[60,9],fx:[110,10],fy:[110,10]};
 for(const k in K)S[k]=[0,0];
@@ -445,13 +455,13 @@ function loop(t){
       eTc.textContent=fm2(cur-a);eTd.textContent='-'+fm2(b-cur);drawWave(t);
       if(playing&&an)SW.forEach((e,i)=>e.style.height=(8+Math.min(1,buf[Math.min(500,Math.floor(2+Math.pow(1.19,i%28)*1.2))]/255)*92)+'%');else SW.forEach(e=>e.style.height='8%')}
     const f=frac();$('#tlf').style.width=f*100+'%';$('#tlk').style.left=f*100+'%';$('#tlc').textContent=fm2(cur-a);
-    physics(dt);kick*=Math.pow(.02,dt);flash*=Math.pow(.004,dt);$('#fx').style.opacity=flash<.01?0:flash.toFixed(3);
+    swayT+=dt;stepShines();physics(dt);kick*=Math.pow(.02,dt);flash*=Math.pow(.004,dt);$('#fx').style.opacity=flash<.01?0:flash.toFixed(3);
     paintStage(t);place()}
   requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 
 /* ───────── проекты, экспорт, горячие клавиши ───────── */
-function saveProj(){const txt={};$$('[data-k]').forEach(e=>txt[e.dataset.k]=e.textContent);const p=projs();p.push({tpl,fmt,bg:$('#bgc').value,txt,name:txt.title,moments,glass:G,intro:IN(),outro:OUT(),bgs:galSel<3?galSel:-1,bl:+$('#bbl').value,dm:+$('#bdm').value});localStorage.ng_proj=JSON.stringify(p);const b=$('#svb');b.innerHTML=ic('check')+'Сохранено';setTimeout(()=>b.innerHTML=ic('folder')+'Сохранить',1600)}
+function saveProj(){const txt={};$$('[data-k]').forEach(e=>txt[e.dataset.k]=e.textContent);const p=projs();p.push({tpl,fmt,bg:$('#bgc').value,txt,name:txt.title,moments,glass:G,fx:FX,intro:IN(),outro:OUT(),bgs:galSel<3?galSel:-1,bl:+$('#bbl').value,dm:+$('#bdm').value});localStorage.ng_proj=JSON.stringify(p);const b=$('#svb');b.innerHTML=ic('check')+'Сохранено';setTimeout(()=>b.innerHTML=ic('folder')+'Сохранить',1600)}
 function exp(){$('#ov').hidden=false}
 let recT=0;
 function recMode(on=true){

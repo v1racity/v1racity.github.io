@@ -78,6 +78,14 @@ function radiusPx(cs, w, h) {
   const n = parseFloat(v) || 0;
   return v.endsWith('%') ? n * Math.min(w, h) / 100 : n;
 }
+const strokeOf = (cs) => { const w = parseFloat(cs.webkitTextStrokeWidth) || 0; return w > 0 ? { w, color: cs.webkitTextStrokeColor } : null };
+function drawText(c, it, str, x, y) {       // сначала обводка, поверх неё сама буква
+  if (it.stroke) {
+    setShadow(c, it.shadow); c.lineJoin = 'round'; c.lineWidth = it.stroke.w; c.strokeStyle = it.stroke.color; c.strokeText(str, x, y);
+    setShadow(c, null);
+  } else setShadow(c, it.shadow);
+  c.fillText(str, x, y);
+}
 function svgToImage(svg, cs, R) {
   const c = svg.cloneNode(true), col = cs.color;
   c.setAttribute('width', R.w); c.setAttribute('height', R.h); c.removeAttribute('style');
@@ -115,7 +123,7 @@ async function snapshot() {
     const walk = (el, g, alpha, inh) => {
       for (const ch of el.childNodes) {
         if (ch.nodeType === 3) { textNode(ch, el, g, alpha); continue }
-        if (ch.nodeType !== 1 || ch.classList.contains('lgl')) continue;
+        if (ch.nodeType !== 1 || ch.classList.contains('lgl') || ch.classList.contains('shn')) continue;
         const cs = getComputedStyle(ch);
         if (cs.display === 'none' || cs.visibility === 'hidden') continue;
         const r = ch.getBoundingClientRect(), R = { x: r.left - pr.left, y: r.top - pr.top, w: r.width, h: r.height };
@@ -138,7 +146,7 @@ async function snapshot() {
           const fz = parseFloat(cs.fontSize);
           scratch.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
           const asc = scratch.measureText('Mg').fontBoundingBoxAscent || fz * .9;
-          scene.items.push({ t: 'dtext', g, which: ch.id, R, alpha: al, font: scratch.font, color: cs.color, shadow: parseShadows(cs.textShadow)[0] || null, y: R.y + asc, align: ch.id === 'td' ? 'right' : 'left' });
+          scene.items.push({ t: 'dtext', g, stroke: strokeOf(cs), which: ch.id, R, alpha: al, font: scratch.font, color: cs.color, shadow: parseShadows(cs.textShadow)[0] || null, y: R.y + asc, align: ch.id === 'td' ? 'right' : 'left' });
           continue;
         }
         if (ch.parentElement && ch.parentElement.classList.contains('wv') && tag === 'I') {
@@ -148,7 +156,7 @@ async function snapshot() {
         const bg = rgbOf(cs.backgroundColor), bw = parseFloat(cs.borderTopWidth) || 0, bsh = parseShadows(cs.boxShadow);
         const isCov = ch.id === 'cov' && cvImg;
         if (bg[3] > 0.003 || bw > 0 || bsh.length || isCov) {
-          scene.items.push({ t: 'box', g, R, alpha: al, bg: cs.backgroundColor, bgA: bg[3], r: radiusPx(cs, R.w, R.h), bw, bc: cs.borderTopColor, shadows: bsh, cover: isCov ? cvImg : null });
+          scene.items.push({ t: 'box', g, isCov: ch.id === 'cov', R, alpha: al, bg: cs.backgroundColor, bgA: bg[3], r: radiusPx(cs, R.w, R.h), bw, bc: cs.borderTopColor, shadows: bsh, cover: isCov ? cvImg : null });
         }
         if (!ch.firstChild) {                       // пустое поле: нарисуем подсказку из ::before
           const pc = getComputedStyle(ch, '::before').content;
@@ -178,10 +186,10 @@ async function snapshot() {
         if (ln && Math.abs(rc.top - ln.top) < fz * .5) { ln.text += txt.slice(ln.end, m.index).replace(/\s+/g, ' ') + m[0]; ln.end = m.index + m[0].length }
         else lines.push({ top: rc.top, x: rc.left - pr.left, y: rc.top - pr.top + asc, text: m[0], end: m.index + m[0].length });
       }
-      if (lines.length) scene.items.push({ t: 'text', g, alpha, font: scratch.font, color: cs.color, ls: cs.letterSpacing, shadow: parseShadows(cs.textShadow)[0] || null, lines });
+      if (lines.length) scene.items.push({ t: 'text', g, alpha, stroke: strokeOf(cs), font: scratch.font, color: cs.color, ls: cs.letterSpacing, shadow: parseShadows(cs.textShadow)[0] || null, lines });
     };
     [...pl.children].forEach((ch, gi) => {
-      if (ch.classList.contains('lgl')) { scene.groups.push(null); return }
+      if (ch.classList.contains('lgl') || ch.classList.contains('shn')) { scene.groups.push(null); return }
       const o = parseFloat(getComputedStyle(ch).getPropertyValue('--o')) || 0;
       scene.groups.push({ o });
       const cs = getComputedStyle(ch), r = ch.getBoundingClientRect();
@@ -274,7 +282,7 @@ function makeSim(o) {
     if (fl > .06 && st.tms - st.lastHit > 120) { onHit(Math.min(1, fl / .28), true); st.lastHit = st.tms }
     else if (fh > .05 && st.tms - st.lastHit > 70) { onHit(Math.min(1, fh / .2) * .3, true); st.lastHit = st.tms }
     // моменты со своей силой и вспышкой
-    if (cur > st.prevT && cur - st.prevT < .5) for (const mm of mom) if (mm.t > st.prevT && mm.t <= cur) { onHit(mm.p, false); st.flash = Math.max(st.flash, mm.f); st.kick = 1 }
+    if (cur > st.prevT && cur - st.prevT < .5) for (const mm of mom) if (mm.t > st.prevT && mm.t <= cur) { if (mm.p > 0) onHit(mm.p, false); st.flash = Math.max(st.flash, mm.f); if (mm.p > 0) st.kick = 1; if (mm.cs || mm.ps) st.shine = { t: ts, cs: mm.cs || 0, ps: mm.ps || 0 } }
     st.prevT = cur;
     // интро и аутро
     const i = o.intro, ou = o.outro;
@@ -303,19 +311,21 @@ function makeBigBg(W, H) {
   return bcv;
 }
 function drawPartsX(c, w, h, t, P, GL) {
-  const k = Math.max(.8, w / 1280); c.lineCap = 'round'; c.strokeStyle = '#fff';
+  const [c1, c2] = [FX.bg.c1, FX.bg.c2];
+  const k = Math.max(.8, w / 1280); c.lineCap = 'round'; c.strokeStyle = c1;
   for (const p of P) { c.globalAlpha = p.a; c.lineWidth = (p.r ? 1.6 : .9) * k; c.beginPath(); c.moveTo(p.x * w, p.y * h); c.lineTo(p.x * w + p.l * k * .96, p.y * h + p.l * k * .28); c.stroke() }
-  c.strokeStyle = '#fff'; c.lineWidth = 1.4;
+  c.strokeStyle = c2; c.lineWidth = 1.4;
   for (const s of GL) { const a = Math.abs(Math.sin(t / 900 + s.p)), x = s.x * w, y = s.y * h, r = s.s * (.5 + a) * k; c.globalAlpha = a; c.beginPath(); c.moveTo(x - r, y); c.lineTo(x + r, y); c.moveTo(x, y - r); c.lineTo(x, y + r); c.stroke() }
   c.globalAlpha = 1;
 }
 function paintStageX(c, w, h, st, bigBg, bgc) {
   c.fillStyle = bgc; c.fillRect(0, 0, w, h);
   const S = st.S;
-  c.save(); c.translate(w / 2 + S.bx[0], h / 2 + S.by[0]); const z = 1.12 + S.bs[0]; c.scale(z, z); c.translate(-w / 2, -h / 2);
+  const sw = swayAt(st.t);
+  c.save(); c.translate(w / 2 + S.bx[0] + sw.bx * w, h / 2 + S.by[0] + sw.by * w); c.rotate(sw.br * Math.PI / 180); const z = 1.12 + S.bs[0] + (FX.sway.on ? .04 * FX.sway.bg : 0); c.scale(z, z); c.translate(-w / 2, -h / 2);
   if (bigBg) c.drawImage(bigBg, 0, 0, w, h);
   else { const r = c.createRadialGradient(w * .75, h * .8, 0, w * .75, h * .8, Math.max(w, h) * .6); r.addColorStop(0, 'rgba(140,10,26,.42)'); r.addColorStop(1, 'rgba(140,10,26,0)'); c.fillStyle = r; c.fillRect(0, 0, w, h) }
-  c.restore(); c.save(); c.translate(S.fx[0], S.fy[0]); drawPartsX(c, w, h, st.tms, st.parts, st.gl); c.restore();
+  c.restore(); c.save(); c.translate(S.fx[0], S.fy[0]); if (FX.bg.type === 'snow') drawPartsX(c, w, h, st.tms, st.parts, st.gl); else if (FX.bg.type !== 'none') drawBgObjects(c, w, h, st.tms); c.restore();
 }
 
 /* ───────────────────────── 5. стекло ───────────────────────── */
@@ -410,19 +420,19 @@ function drawItems(c, sc, f, baseAlpha) {
         for (const sh of it.shadows) outerShadow(c, path, sh);
         if (it.bgA > .003) { c.fillStyle = it.bg; c.fill(path) }
         if (it.cover) { c.save(); c.clip(path); drawCover(c, it.cover, R.x, R.y, R.w, R.h); c.restore() }
+        if (it.isCov && f.shine) { c.save(); c.clip(path); drawShine(c, R.x, R.y, R.w, R.h, f.shine.p, f.shine.cs); c.restore() }
         if (it.bw > 0) { c.lineWidth = it.bw; c.strokeStyle = it.bc; c.stroke(rrPath(R.x + it.bw / 2, R.y + it.bw / 2, R.w - it.bw, R.h - it.bw, it.r - it.bw / 2)) }
         break;
       }
       case 'text': {
         c.font = it.font; c.fillStyle = it.color; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
         if ('letterSpacing' in c) c.letterSpacing = it.ls && it.ls !== 'normal' ? it.ls : '0px';
-        setShadow(c, it.shadow);
-        for (const ln of it.lines) c.fillText(ln.text, ln.x, ln.y);
+        for (const ln of it.lines) drawText(c, it, ln.text, ln.x, ln.y);
         break;
       }
       case 'dtext': {
-        c.font = it.font; c.fillStyle = it.color; c.textBaseline = 'alphabetic'; c.textAlign = it.align; setShadow(c, it.shadow);
-        c.fillText(it.which === 'tc' ? f.tc : f.td, it.align === 'right' ? it.R.x + it.R.w : it.R.x, it.y);
+        c.font = it.font; c.fillStyle = it.color; c.textBaseline = 'alphabetic'; c.textAlign = it.align;
+        drawText(c, it, it.which === 'tc' ? f.tc : f.td, it.align === 'right' ? it.R.x + it.R.w : it.R.x, it.y);
         break;
       }
       case 'svg': { setShadow(c, it.sh); c.drawImage(it.im, it.R.x, it.R.y, it.R.w, it.R.h); break }
@@ -463,7 +473,41 @@ function drawPlayer(c, sc, M, f, glass, tintRgb) {
   const gr = c.createRadialGradient(0, 0, 0, 0, 0, 1); gr.addColorStop(0, `rgba(${tint[0]},${tint[1]},${tint[2]},${tint[3]})`); gr.addColorStop(.7, `rgba(${tint[0]},${tint[1]},${tint[2]},0)`);
   c.fillStyle = gr; c.fillRect(-2, -2, 4, 4); c.restore();
   drawItems(c, sc, f, alpha);
+  if (f.shine) drawShine(c, 0, 0, sc.w, sc.h, f.shine.p, f.shine.ps * PLAYER_SHINE);
   c.restore(); c.restore();
+}
+
+/* 3D-наклон: плоский слой с плеером искажаем в перспективе (то же, что CSS perspective + rotateX/Y) */
+function makeWarp(W, H) {
+  const cv = mkCanvas(W, H), gl = cv.getContext('webgl', { premultipliedAlpha: true });
+  if (!gl) return null;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision highp float;uniform sampler2D t;uniform vec2 size,piv;uniform mat3 inv;
+    void main(){vec2 o=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)-piv;vec3 q=inv*vec3(o,1.);vec2 uv=(q.xy/q.z+piv)/size;
+    gl_FragColor=(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)?vec4(0.):texture2D(t,uv);}`));
+  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  const uSize = gl.getUniformLocation(pr, 'size'), uPiv = gl.getUniformLocation(pr, 'piv'), uInv = gl.getUniformLocation(pr, 'inv');
+  gl.viewport(0, 0, W, H); gl.uniform2f(uSize, W, H);
+  return (layer, px, py, rx, ry, d) => {
+    const a = rx * Math.PI / 180, b = ry * Math.PI / 180;
+    // гомография 3×3 и обратная к ней
+    const h = [Math.cos(b), 0, 0, Math.sin(a) * Math.sin(b), Math.cos(a), 0, Math.sin(b) * Math.cos(a) / d, -Math.sin(a) / d, 1];
+    const [A, B, C, D, E, F, G2, H2, I] = h, det = A * (E * I - F * H2) - B * (D * I - F * G2) + C * (D * H2 - E * G2);
+    const inv = [E * I - F * H2, C * H2 - B * I, B * F - C * E, F * G2 - D * I, A * I - C * G2, C * D - A * F, D * H2 - E * G2, B * G2 - A * H2, A * E - B * D].map((v) => v / det);
+    gl.uniformMatrix3fv(uInv, false, [inv[0], inv[3], inv[6], inv[1], inv[4], inv[7], inv[2], inv[5], inv[8]]);
+    gl.uniform2f(uPiv, px, py);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, layer);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    return cv;
+  };
 }
 
 /* ───────────────────────── 7. главный рендер ───────────────────────── */
@@ -523,6 +567,7 @@ async function renderMP4(opt, onP) {
   const blurCv = G.blur > .4 ? mkCanvas(W, H) : null, blurX = blurCv && blurCv.getContext('2d', { willReadFrequently: true });
   const outCv = mkCanvas(W, H), oc = outCv.getContext('2d', { alpha: false });
   const bigBg = makeBigBg(W, H), bgc = $('#bgc').value;
+  const warp = FX.sway.on && FX.sway.tilt > 0 ? makeWarp(W, H) : null, layer = warp && mkCanvas(W, H), lc = layer && layer.getContext('2d');
   const gm = buildGlass(scene, s, G), gimg = new ImageData(gm.gw, gm.gh), gx = gm.cv.getContext('2d');
   const tintRgb = G.tint ? rgbOf(G.tint) : null;
   const shk = +$('#shk').value, sim = makeSim({ a, b, rate, intro: IN(), outro: OUT(), shk, moments, audio });
@@ -545,7 +590,8 @@ async function renderMP4(opt, onP) {
     oc.setTransform(1, 0, 0, 1, 0, 0); oc.globalAlpha = 1; oc.drawImage(bkCv, 0, 0);
     // 2. матрица плеера
     const fp = (T % 9) / 9, tri = fp < .5 ? fp * 2 : 2 - fp * 2, fy = (-.6 + 1.2 * sm(tri)) / 100 * scene.h, sv = .84 + .16 * sim.vis;
-    const M = new DOMMatrix().scale(s).translate(scene.C.x, scene.C.y).translate(dpos[0] + S.px[0], dpos[1] + S.py[0]).rotate(S.pr[0]).scale(1 + S.ps[0]).scale(sv).translate(0, fy).translate(-scene.w / 2, -scene.h / 2);
+    const sw = swayAt(T), pvX = scene.C.x + dpos[0] + S.px[0] + sw.x * scene.w, pvY = scene.C.y + dpos[1] + S.py[0] + sw.y * scene.w;
+    const M = new DOMMatrix().scale(s).translate(pvX, pvY).rotate(S.pr[0] + sw.rz).scale(1 + S.ps[0]).scale(sv).translate(0, fy).translate(-scene.w / 2, -scene.h / 2);
     // 3. стекло
     let glass = null;
     if (sim.vis > .02) {
@@ -565,7 +611,12 @@ async function renderMP4(opt, onP) {
     // 4. плеер
     const cur = sim.cur;
     const f = { vis: sim.vis, kick: sim.kick, live: sim.live, tms: sim.tms, prog: cl((cur - a) / (b - a), 0, 1), ix: S.ix[0], iy: S.iy[0], tc: fm2(cur - a), td: '-' + fm2(b - cur), bytes: sim.bytes };
-    drawPlayer(oc, scene, M, f, glass, tintRgb);
+    const sp = sim.shine ? (sim.t - sim.shine.t) / SHINE_DUR : 1; f.shine = sp < 1 ? { p: sp, cs: sim.shine.cs, ps: sim.shine.ps } : null;
+    if (warp) {
+      lc.setTransform(1, 0, 0, 1, 0, 0); lc.clearRect(0, 0, W, H);
+      drawPlayer(lc, scene, M, f, glass, tintRgb);
+      oc.setTransform(1, 0, 0, 1, 0, 0); oc.drawImage(warp(layer, pvX * s, pvY * s, sw.rx, sw.ry, scene.w * 2.6 * s), 0, 0);
+    } else drawPlayer(oc, scene, M, f, glass, tintRgb);
     // 5. вспышка
     if (sim.flash >= .01) {
       oc.save(); oc.setTransform(s, 0, 0, s, 0, 0); oc.globalAlpha = Math.min(1, sim.flash);
