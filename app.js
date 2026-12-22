@@ -23,7 +23,10 @@ document.addEventListener('input',e=>{if(e.target.type=='range')fillR(e.target)}
 const UID={bend:1.6,edge:16,dispersion:.3,zoom:1,blur:0,fill:.04,rim:.7};
 const UIS=[['bend','Сила преломления',0,4,.05],['edge','Ширина края, px',0,60,1],['dispersion','Цветная кайма',0,2,.05],['zoom','Увеличение',.8,1.5,.01],['blur','Размытие, px',0,20,.5],['fill','Заливка (прозрачность)',0,.3,.01],['rim','Блик на ободе',0,1,.05]];
 let UI={...UID};try{UI={...UID,...JSON.parse(localStorage.lm_ui||'{}')}}catch{}
-const mountLG=e=>{if(!e._lg&&window.LG)e._lg=LG.mount(e,{...UI})};
+/* телефоны и планшеты: лёгкий редактор без шейдера стекла (в MP4 стекло остаётся полным) */
+const LITE=matchMedia('(max-width:860px),(pointer:coarse)').matches;
+if(LITE)document.documentElement.classList.add('lite');
+const mountLG=e=>{if(LITE&&e.closest('#edit'))return;if(!e._lg&&window.LG)e._lg=LG.mount(e,{...UI})};
 let TB,DM,EM;
 function syncRoot(){const r=document.documentElement.style;r.setProperty('--lg-glass-bend',UI.bend);r.setProperty('--lg-glass-dispersion',UI.dispersion);r.setProperty('--lg-rim-shine',UI.rim)}
 function applyUI(){syncRoot();$$('[data-lg]').forEach(e=>e._lg&&e._lg.update({...UI}));[TB,DM,EM].forEach(x=>x&&x.redraw())}
@@ -218,8 +221,13 @@ function build(){
     if(a=='play')toggle();else if(a=='prev')seekTo(c-A0()>3?A0():c-5);else if(a=='next')seekTo(c+5);else if(a=='rep'){loopOn=!loopOn;$('#loopc').checked=loopOn;b.classList.toggle('on',loopOn)}};
   scrubber(wvwEl);new ResizeObserver(fitWave).observe(wvwEl);fitWave();
   if(cvImg)setCover();else addShines();applyF();applyOutline();setPlayUI(!au.paused);needG=true;
-  plLG=window.LG?LG.mount(pl,G):null;
+  plLG=window.LG&&!LITE?LG.mount(pl,G):null;pl.classList.toggle('lite',LITE);
 }
+/* сворачивание превью: сцена уезжает за экран, но сохраняет размер, чтобы MP4 собирался как обычно */
+let pvMin=false;try{pvMin=localStorage.lm_pvmin=='1'}catch{}
+function setPvMin(v){pvMin=v;try{localStorage.lm_pvmin=v?'1':''}catch{}
+  $('.mid').classList.toggle('min',v);$('#pvbtn').textContent=v?'Показать превью':'Свернуть';$('#pvbtn').setAttribute('aria-expanded',!v)}
+setPvMin(pvMin);
 function fitWave(){if(!wvc)return;const d=Math.min(2,devicePixelRatio||1);wvc.width=Math.max(2,Math.round(wvwEl.clientWidth*d));wvc.height=Math.max(2,Math.round(wvwEl.clientHeight*d))}
 function setPlayUI(p){const b=$('#pb');if(b)b.innerHTML=ic(p?'pause':'play');$('#tlp').innerHTML=ic(p?'pause':'play',18);$('#tlp').setAttribute('aria-label',p?'Пауза':'Воспроизвести')}
 
@@ -442,8 +450,12 @@ function drawWave(t){
   knob.style.left=(prog*100)+'%'}
 
 function loop(t){
-  const dt=Math.min(.033,(t-tp)/1000||.016);tp=t;stepParts();paintPage(t);
-  if(!$('#edit').hidden){
+  const editing=!$('#edit').hidden,lite=LITE&&editing;
+  if(lite&&t-tp<30)return requestAnimationFrame(loop);          // в лёгком режиме 30 кадров в секунду
+  const dt=Math.min(.034,(t-tp)/1000||.016);tp=t;stepParts();if(lite)stepParts();
+  if(!lite||!bgL)paintPage(t);
+  const hidden=lite&&pvMin&&!$('#edit').classList.contains('rec');
+  if(editing){
     const a=A0(),b=B0(),cur=au.currentTime,playing=!au.paused&&!!au.src;
     if(playing&&an){analyse(t);
       if(b>a&&cur>=b-.03)finishClip();
@@ -455,12 +467,12 @@ function loop(t){
     vis+=(target-vis)*(1-Math.exp(-dt*(playing?14:5)));if(Math.abs(target-vis)<.002)vis=target;
     if(playing&&fade)fade.gain.setTargetAtTime(gainAt(cur),ac.currentTime,.05);
     if(needG)applyGlass();
-    if(pl){pl.style.setProperty('--v',vis.toFixed(4));pl.style.setProperty('--ix',S.ix[0]+'px');pl.style.setProperty('--iy',S.iy[0]+'px');pl.style.setProperty('--k',kick.toFixed(3));
+    if(pl&&!hidden){pl.style.setProperty('--v',vis.toFixed(4));pl.style.setProperty('--ix',S.ix[0]+'px');pl.style.setProperty('--iy',S.iy[0]+'px');pl.style.setProperty('--k',kick.toFixed(3));
       eTc.textContent=fm2(cur-a);eTd.textContent='-'+fm2(b-cur);drawWave(t);
       if(playing&&an)SW.forEach((e,i)=>e.style.height=(8+Math.min(1,buf[Math.min(500,Math.floor(2+Math.pow(1.19,i%28)*1.2))]/255)*92)+'%');else SW.forEach(e=>e.style.height='8%')}
     const f=frac();$('#tlf').style.width=f*100+'%';$('#tlk').style.left=f*100+'%';$('#tlc').textContent=fm2(cur-a);
     swayT+=dt;stepShines();physics(dt);kick*=Math.pow(.02,dt);flash*=Math.pow(.004,dt);$('#fx').style.opacity=flash<.01?0:flash.toFixed(3);
-    paintStage(t);place()}
+    if(!hidden){paintStage(t);place()}}
   requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 
@@ -471,6 +483,7 @@ function recMode(on=true){
   const e=$('#edit');$('#ov').hidden=true;clearInterval(recT);
   if(on&&!au.src){toast('Сначала загрузите песню');return}
   e.classList.toggle('rec',on);$('#recx').hidden=!on;
+  if(LITE&&pl&&window.LG){pl.classList.toggle('lite',!on);if(on&&!plLG)plLG=LG.mount(pl,G);else if(!on&&plLG){plLG.destroy();plLG=null}}
   if(!au.paused)toggle();
   if(!on)return;
   seekTo(A0());vis=0;let n=3;toast('Запись: старт через 3');

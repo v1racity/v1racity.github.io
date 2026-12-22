@@ -349,3 +349,17 @@ html{-webkit-text-size-adjust:100%}
 @keyframes write{0%{stroke-dashoffset:1;opacity:0}3%{opacity:1}100%{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){.intro *,.dock.late{animation-delay:0s!important}}
 .proj>span,.proj small{white-space:normal;overflow:visible}
+
+/* ───── лёгкое и сворачиваемое превью (телефоны и планшеты) ───── */
+.pvbar{display:none}
+.lite .pvbar{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;line-height:1.3;padding:0 4px}
+.lite .pvbar span{opacity:.75}.lite .pvbar button{flex:none}
+.lite .mid{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(10,10,14,.96)}
+[data-t=l].lite .mid{background:rgba(238,238,244,.97)}
+.pl.lite{background:rgba(255,255,255,.1);outline:1px solid rgba(255,255,255,.35);outline-offset:-1px}
+.lite .mid.min{grid-template-rows:auto auto;position:sticky;top:0}
+.lite .mid.min .stg{position:fixed;left:-10000px;top:0;width:calc(100vw - 20px)}
+.lite .rec .pvbar{display:none}
+.lite .rec .mid{position:fixed;background:#000;grid-template-rows:1fr}
+.lite .rec .mid.min .stg{position:static;width:auto}
+@media(min-width:861px){.lite .mid{grid-template-rows:1fr auto auto}.lite .mid.min{position:static;align-content:start}}
