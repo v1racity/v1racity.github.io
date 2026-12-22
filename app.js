@@ -41,23 +41,21 @@ function mountDock(){
     {label:'Сменить тему',d:P.sun,onSelect:()=>theme({clientX:innerWidth/2,clientY:innerHeight-60})},
     {label:'Стекло интерфейса',d:P.drop,onSelect:openUI},
     {label:'Профиль и сообщения',d:P.user,onSelect:openInbox},
-    {label:'Telegram',d:P.send,onSelect:()=>window.open('https://t.me/neirosamka','_blank','noopener')},
-    'separator',
-    {label:'Выйти из аккаунта',d:P.logout,destructive:true,onSelect:logout}]})}
+    {label:'Telegram',d:P.send,onSelect:()=>window.open('https://t.me/neirosamka','_blank','noopener')}]})}
 function mountEdMenu(){
   if(EM||!window.LG)return;
   EM=LG.mountMenu($('#edmenu'),{label:'Ещё',align:'end',items:[
     {label:'Сохранить проект',d:P.folder,onSelect:saveProj},
     {label:'Сохранить в MP4',d:P.download,onSelect:exp},
-    {label:'Сбросить стекло плеера',d:P.drop,onSelect:resetG},
-    'separator',
-    {label:'Выйти из аккаунта',d:P.logout,destructive:true,onSelect:logout}]})}
+    {label:'Сбросить стекло плеера',d:P.drop,onSelect:resetG}]})}
 
 /* ───────── навигация ───────── */
 function go(v){
   if(v!='edit'&&!au.paused){au.pause();setPlayUI(false)}
   $$('.view').forEach(e=>e.hidden=e.id!=v);$('#dock').hidden=v!='home';
-  const el=$('#'+v);el.classList.remove('in');void el.offsetWidth;el.classList.add('in');
+  const el=$('#'+v),an=v=='home'?'intro':'in';el.classList.remove(an);void el.offsetWidth;el.classList.add(an);
+  if(an=='intro'){clearTimeout(go.t);go.t=setTimeout(()=>el.classList.remove('intro'),3200)}
+  $('#dock').classList.toggle('late',v=='home');
   closeUI();closeInbox();$$('#'+v+' [data-lg]').forEach(mountLG);if(v=='home'){mountDock();setTimeout(homePoll,800)}if(v=='edit')mountEdMenu();
   if(v=='apply')renderAgain();
 }
@@ -133,6 +131,7 @@ async function deleteAcc(){
     if(d.error&&d.error!='not found'){toast(d.error=='banned'?'Доступ закрыт владельцем':'Не удалось удалить');b.disabled=false;return}
   }catch{toast('Нет связи с сервером. Попробуйте ещё раз.');b.disabled=false;return}
   clearInterval(waitTimer);['ng_ok','ng_key','ng_code','ng_last','ng_lkey','lm_acc','lm_seen','ng_proj'].forEach(k=>localStorage.removeItem(k));
+  try{indexedDB.deleteDatabase('liquidmusic');dbP&&dbP.then(d=>d.close());dbP=null}catch{}
   closeInbox();newApp();go('apply');toast('Аккаунт удалён')}
 /* панели закрываются крестиком, кнопкой «Закрыть», клавишей Esc и касанием вне панели */
 addEventListener('keydown',e=>{if(e.key=='Escape'){closeUI();closeInbox()}});
@@ -166,9 +165,6 @@ const pv=n=>{const c='<rect rx="7" fill="currentColor" fill-opacity=".55"',L=(x,
 $('#grid').innerHTML=NAMES.map((n,i)=>`<div class="ap" style="--i:${i}"><div class="ico glass sh" data-lg="icon" onclick="openEd(${i})">${pv(i)}</div><span>${n}<small>${SUBS[i]}</small></span></div>`).join('');
 function setTab(i){$('#tpl').hidden=i!=0;$('#prj').hidden=i!=1;TB&&TB.set(String(i));const e=$(i?'#prj':'#tpl');e.classList.remove('in');void e.offsetWidth;e.classList.add('in');if(i==1)showProj();$$('#tpl [data-lg]').forEach(mountLG)}
 function tick(){const d=new Date(),t=d.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});$('#sbt').textContent=t;$('#clk').textContent=t;$('#dt').textContent=d.toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'})}tick();setInterval(tick,20000);
-const projs=()=>JSON.parse(localStorage.ng_proj||'[]');
-function showProj(){const p=projs();$('#prj').innerHTML=p.length?p.map((x,i)=>`<div class="glass sh proj"><span>${x.name||'Без названия'} <span class="dim">· ${NAMES[x.tpl]}</span></span><button class="btn" onclick="openEd(${x.tpl},${i})">Открыть</button></div>`).join(''):`<div class="empty dim">${ic('folder',40)}<b>Проектов пока нет</b><span>Сохраните видео из редактора, и оно появится здесь.</span></div>`}
-
 /* ───────── состояние редактора ───────── */
 let tpl=0,fmt='1/1',pos=0,dragging=0,cvImg=null,bc=null;
 const au=new Audio();au.preservesPitch=false;au.preload='auto';
@@ -227,16 +223,12 @@ function build(){
 function fitWave(){if(!wvc)return;const d=Math.min(2,devicePixelRatio||1);wvc.width=Math.max(2,Math.round(wvwEl.clientWidth*d));wvc.height=Math.max(2,Math.round(wvwEl.clientHeight*d))}
 function setPlayUI(p){const b=$('#pb');if(b)b.innerHTML=ic(p?'pause':'play');$('#tlp').innerHTML=ic(p?'pause':'play',18);$('#tlp').setAttribute('aria-label',p?'Пауза':'Воспроизвести')}
 
-function openEd(t,pi){
-  tpl=t;moments=[];setG({});pos=0;FX=fxClone(FXDEF);shines=[];swayT=0;
+function openEd(t){
+  tpl=t;curProj=null;moments=[];setG({});pos=0;FX=fxClone(FXDEF);shines=[];swayT=0;
+  au.pause();gal.length=BUILTIN_BG;
   build();go('edit');edSeg(0);$$('#ptabs button')[0].click();
-  if(pi!=null){const x=projs()[pi];
-    $$('[data-k]').forEach(e=>e.textContent=x.txt[e.dataset.k]||'');fmt=x.fmt;bgc.value=x.bg;
-    moments=normMoments(x.moments);if(x.glass)setG(x.glass);
-    if(x.fx)for(const k in FX)Object.assign(FX[k],x.fx[k]);else FX.sway.on=false;
-    if(x.intro!=null){$('#intro').value=x.intro;$('#outro').value=x.outro}
-    if(x.bgs!=null){$('#bbl').value=x.bl;$('#bdm').value=x.dm;pickBg(x.bgs)}else pickBg(1)}
-  if(pi==null){$('#bbl').value=0;$('#bdm').value=12;pickBg(1)}
+  $('#bbl').value=0;$('#bdm').value=12;pickBg(1);
+  if(au.src){$('#pl').classList.add('has');seekTo(A0())}
   $$('#edit input[type=range]').forEach(fillR);upBg();upIO();setFmt();drawMoments();fxUI();
 }
 function leaveEd(){go('home')}
@@ -259,10 +251,12 @@ function upIO(){$('#v13').textContent=IN().toFixed(1)+' с';$('#v14').textConten
 $('#loopc').onchange=e=>{loopOn=e.target.checked;$('#brep')&&$('#brep').classList.toggle('on',loopOn)};
 
 /* ───────── обложка, цвет, фон, шрифт ───────── */
-$('#cvIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{cvImg=im;setCover();rebuildBg();toast('Обложка загружена. Фоном её можно сделать во вкладке «Фон»')};im.src=URL.createObjectURL(f);e.target.value=''};
+function setCoverFile(f){return new Promise(ok=>{const im=new Image();im.onload=()=>{coverFile=f;cvImg=im;setCover();rebuildBg();ok(true)};im.onerror=()=>ok(false);im.src=URL.createObjectURL(f)})}
+$('#cvIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f&&await setCoverFile(f))toast('Обложка загружена. Фоном её можно сделать во вкладке «Фон»')};
 function setCover(){const c=$('#cov');if(!c||!cvImg)return;c.style.backgroundImage=`url(${cvImg.src})`;c.innerHTML='';c.style.opacity=1;addShines();
   const t=document.createElement('canvas');t.width=t.height=1;const g=t.getContext('2d');g.drawImage(cvImg,0,0,1,1);const d=g.getImageData(0,0,1,1).data;
   $('#pl').style.setProperty('--tint',`rgba(${d[0]},${d[1]},${d[2]},.55)`)}
+const BUILTIN_BG=3,BUILTIN_FONTS=4;
 let bgImg=null,galSel=-1;const gal=[{src:'bg/rich-witch.jpg'},{src:'bg/arcs.jpg'},{src:'bg/neon.jpg'}];
 const CF='filter' in CanvasRenderingContext2D.prototype;  // Safari/iOS не умеет ctx.filter: там размытие делаем сами
 function softBlur(x,pic,dx,dy,dw,dh,r,w,h){
@@ -282,13 +276,17 @@ function rebuildBg(){
   x.fillStyle=`rgba(0,0,0,${bdm/100})`;x.fillRect(0,0,w,h)}   // затемнение
 function drawGal(){$('#gal').innerHTML=`<button class="${galSel==-1?'on':''}" onclick="pickBg(-1)">Нет</button><button class="${galSel==-2?'on':''}" onclick="pickBg(-2)">Обложка</button>`+gal.map((g,i)=>`<button class="${galSel==i?'on':''}" style="background-image:url(${g.src})" onclick="pickBg(${i})"></button>`).join('')}
 function pickBg(i){galSel=i;if(i<0){bgImg=null;rebuildBg();return drawGal()}const im=new Image();im.onload=()=>{bgImg=im;rebuildBg();drawGal()};im.src=gal[i].src}
-$('#bgIn').onchange=e=>{[...e.target.files].forEach(f=>gal.push({src:URL.createObjectURL(f)}));pickBg(gal.length-1);e.target.value=''};
+$('#bgIn').onchange=e=>{[...e.target.files].forEach(f=>gal.push({src:URL.createObjectURL(f),blob:f}));pickBg(gal.length-1);e.target.value=''};
 const upBg=()=>{$('#v9').textContent=$('#bbl').value;$('#v10').textContent=$('#bdm').value+'%';rebuildBg()};$('#bbl').oninput=$('#bdm').oninput=upBg;drawGal();upBg();
 const FONTS=[['Системный','-apple-system,"SF Pro Display","Inter",system-ui,sans-serif'],['Oswald','Oswald,sans-serif'],['Arial Narrow','"Arial Narrow",Arial,sans-serif'],['DS Kork','DSKork,serif']];let fi=0;
 function drawF(){$('#fl').innerHTML=FONTS.map((f,i)=>`<button class="${fi==i?'on':''}" style="font-family:${f[1]}" onclick="pickF(${i})">${f[0]}</button>`).join('')}
 async function pickF(i){fi=i;const n=FONTS[i][1].split(',')[0].replace(/"/g,'');try{await document.fonts.load('600 16px "'+n+'"')}catch{}applyF();drawF()}
 function applyF(){const r=$('#pl');if(r)r.style.setProperty('--pf',FONTS[fi][1])}
-$('#fIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;const n='UF'+FONTS.length,ff=new FontFace(n,await f.arrayBuffer());await ff.load();document.fonts.add(ff);FONTS.push([f.name.replace(/\.[^.]+$/,''),n+',sans-serif']);pickF(FONTS.length-1)};drawF();
+async function addFont(blob,name){
+  const have=FONTS.findIndex(f=>f.blob&&f.name==name&&f.blob.size==blob.size);if(have>=0)return have;
+  try{const n='UF'+FONTS.length,ff=new FontFace(n,await blob.arrayBuffer());await ff.load();document.fonts.add(ff);
+    const e=[name,n+',sans-serif'];e.name=name;e.blob=blob;FONTS.push(e);return FONTS.length-1}catch{toast('Не удалось открыть шрифт');return -1}}
+$('#fIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const i=await addFont(f,f.name.replace(/\.[^.]+$/,''));if(i>=0)pickF(i)};drawF();
 $('#psz').oninput=()=>{stage.style.setProperty('--ps',$('#psz').value/100);$('#v11').textContent=$('#psz').value+'%'};$('#shk').oninput=()=>$('#v12').textContent=(+$('#shk').value).toFixed(1);
 
 /* ───────── звук: цепочка src → fade → анализатор → громкость → выход ───────── */
@@ -299,14 +297,20 @@ function ensureAudio(){
   an.fftSize=2048;an.smoothingTimeConstant=.55;vol.gain.value=volLevel;
   src.connect(fade);fade.connect(an);an.connect(vol);vol.connect(ac.destination);
   buf=new Uint8Array(an.frequencyBinCount);tbuf=new Uint8Array(an.fftSize)}
-$('#song').onchange=async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;
+let songFile=null,coverFile=null;
+/* загрузка песни; keep = сохранённый отрывок из проекта */
+function loadSong(f,keep){
   au.pause();setPlayUI(false);if(au._u)URL.revokeObjectURL(au._u);
-  au._u=au.src=URL.createObjectURL(f);abuf=null;peaks=null;
-  au.onloadedmetadata=()=>{$('#st').value=0;$('#en').value=Math.min(30,Math.floor(au.duration));$('#pl').classList.add('has');$('#sp').oninput();clipChanged(true);toast('Песня загружена')};
-  ensureAudio();
-  try{abuf=await ac.decodeAudioData(await f.arrayBuffer())}catch{abuf=null}
-  computePeaks()};
+  songFile=f;au._u=au.src=URL.createObjectURL(f);abuf=null;peaks=null;ensureAudio();
+  const meta=new Promise(ok=>{au.onloadedmetadata=()=>{au.onloadedmetadata=null;
+    $('#st').value=keep?keep.start:0;$('#en').value=keep?keep.end:Math.min(30,Math.floor(au.duration));
+    $('#pl').classList.add('has');$('#sp').oninput();clipChanged(true);if(!keep)toast('Песня загружена');ok()};setTimeout(ok,6000)});
+  f.arrayBuffer().then(x=>ac.decodeAudioData(x)).then(d=>{if(songFile===f){abuf=d;computePeaks()}},()=>{});
+  return meta}
+function clearMedia(){
+  au.pause();setPlayUI(false);if(au._u)URL.revokeObjectURL(au._u);au._u=null;au.removeAttribute('src');au.load();
+  songFile=coverFile=cvImg=null;abuf=null;peaks=null}
+$('#song').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)loadSong(f)};
 /* реальная форма волны выбранного отрывка: громкость (RMS) по NB столбикам */
 function computePeaks(){
   if(!abuf)return peaks=null;
@@ -461,7 +465,6 @@ function loop(t){
 requestAnimationFrame(loop);
 
 /* ───────── проекты, экспорт, горячие клавиши ───────── */
-function saveProj(){const txt={};$$('[data-k]').forEach(e=>txt[e.dataset.k]=e.textContent);const p=projs();p.push({tpl,fmt,bg:$('#bgc').value,txt,name:txt.title,moments,glass:G,fx:FX,intro:IN(),outro:OUT(),bgs:galSel<3?galSel:-1,bl:+$('#bbl').value,dm:+$('#bdm').value});localStorage.ng_proj=JSON.stringify(p);const b=$('#svb');b.innerHTML=ic('check')+'Сохранено';setTimeout(()=>b.innerHTML=ic('folder')+'Сохранить',1600)}
 function exp(){$('#ov').hidden=false}
 let recT=0;
 function recMode(on=true){
@@ -488,4 +491,4 @@ pcv.width=innerWidth;pcv.height=innerHeight;
 function route(){if(localStorage.ng_ok)go('home');else if(/^\d+$/.test(localStorage.ng_code||''))wait(localStorage.ng_code);else go('apply')}
 const spl=$('#splash');
 if(sessionStorage.lm_s){spl.remove();route()}
-else{sessionStorage.lm_s=1;setTimeout(route,1300);setTimeout(()=>spl.classList.add('out'),1500);setTimeout(()=>spl.remove(),2800)}
+else{sessionStorage.lm_s=1;setTimeout(route,1550);setTimeout(()=>spl.classList.add('out'),1500);setTimeout(()=>spl.remove(),2800)}
