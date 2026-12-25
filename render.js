@@ -590,7 +590,8 @@ async function renderMP4(opt, onP) {
     // 2. матрица плеера
     const fp = (T % 9) / 9, tri = fp < .5 ? fp * 2 : 2 - fp * 2, fy = (-.6 + 1.2 * sm(tri)) / 100 * scene.h, sv = .84 + .16 * sim.vis;
     const sw = swayAt(T), pvX = scene.C.x + dpos[0] + S.px[0] + sw.x * scene.w, pvY = scene.C.y + dpos[1] + S.py[0] + sw.y * scene.w;
-    const M = new DOMMatrix().scale(s).translate(pvX, pvY).rotate(S.pr[0] + sw.rz).scale(1 + S.ps[0]).scale(sv).translate(0, fy).translate(-scene.w / 2, -scene.h / 2);
+    const qq = ioAt(sim.vis, (sim.cur - a) / (b - a) < .5);
+    const M = new DOMMatrix().scale(s).translate(pvX, pvY).rotate(S.pr[0] + sw.rz).scale(1 + S.ps[0]).scale(sv).translate(qq.x * scene.w, qq.y * scene.w).rotate(qq.r).scale(qq.s * qq.sx, qq.s).translate(0, fy).translate(-scene.w / 2, -scene.h / 2);
     // 3. стекло
     let glass = null;
     if (sim.vis > .02) {

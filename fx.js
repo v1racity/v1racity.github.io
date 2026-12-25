@@ -3,6 +3,7 @@
  * Одни и те же функции используются в редакторе (app.js) и в рендере MP4 (render.js).
  */
 const FXDEF={
+  io:{in:'classic',out:'classic'},
   chk:{c:'#a30f22'},
   ins:{on:false,island:true,title:'',sub:'',left:'',right:'',big:'',color:'#e0156b'},
   chips:{list:[['wave','Lossless']]},
@@ -49,7 +50,8 @@ function shade(hex,k,a=1){const n=parseInt(hex.slice(1),16),f=v=>Math.round(k<0?
 const sprites={};
 function sprite(type,col,v){
   const key=type+col+v;if(sprites[key])return sprites[key];
-  const cv=document.createElement('canvas');cv.width=cv.height=200;const c=cv.getContext('2d');c.translate(100,100);c.lineJoin='round';
+  const cv=document.createElement('canvas');cv.width=cv.height=200;if(Y2K[type])return sprites[key]=y2k(type,col,v);
+  const c=cv.getContext('2d');c.translate(100,100);c.lineJoin='round';
   const poly=(pts,fill)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=1.5;c.stroke()};
   if(type=='crystals'){          // шестигранный кристалл с острыми концами
     const w=24+v*6,h=44+(3-v)*8,T=[0,-h-38],B=[0,h+34],xs=[-w,-w*.35,w*.45,w];
@@ -72,7 +74,6 @@ function sprite(type,col,v){
   return sprites[key]=cv}
 /* рисует выбранные объекты; положение зависит только от времени, поэтому рендер совпадает с превью */
 function drawBgObjects(c,w,h,tms){
-  if(FX.bg.type=='shake')return drawShake(c,w,h,tms);
   const b=FX.bg,t=tms/1000,u=Math.min(w,h),base={stars:26,bubbles:24,hearts:22}[b.type]||20,n=Math.round(base*b.amount);
   for(let i=0;i<n;i++){
     const r=k=>hsh(i*13+k),z=(i+.5)/n,S=u*(.035+.11*z*z+.02*r(1))*b.size,up=b.type=='bubbles'||b.type=='hearts';
@@ -80,7 +81,7 @@ function drawBgObjects(c,w,h,tms){
     const x=frac1(r(3)+t*b.speed*.006*(r(4)-.3))*(w+S*2)-S+Math.sin(t*b.speed*(.4+r(5))+r(6)*6)*u*.012;
     const col=i%2?b.c2:b.c1,sp=sprite(b.type,col,i%4);
     c.save();c.translate(x,y);
-    c.rotate(up?Math.sin(t*.8+i)*.25:b.type=='stars'?0:r(7)*6.28+t*b.speed*(r(8)-.5)*.5);
+    c.rotate(up||Y2K[b.type]?Math.sin(t*.8+i)*.25:b.type=='stars'?0:r(7)*6.28+t*b.speed*(r(8)-.5)*.5);
     let a=.45+.55*z;if(b.type=='stars')a*=Math.abs(Math.sin(t*(1+r(9)*1.5)*b.speed+i));
     c.globalAlpha=a;const d=b.type=='stars'?S*1.5:S*1.3;c.drawImage(sp,-d/2,-d/2,d,d);c.restore()}
   c.globalAlpha=1}

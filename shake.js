@@ -1,10 +1,4 @@
 /* LIQUIDMUSIC · точный плеер SHAKE, вставки (9:16 и 16:9), кристаллы из клипа */
-const SHI=[[77,73],[407,70],[53,192],[466,215],[239,696],[36,692],[444,692]].map(([x,y],i)=>{const im=new Image();im.src=`fx/sh${i}.png`;return{im,x:x/485,y:y/868}});
-function drawShake(c,w,h,tms){const t=tms/1000,k=Math.min(w,h*.5625)/485;
-  SHI.forEach((s,i)=>{if(!s.im.width)return;const z=k*485/1072;c.drawImage(s.im,s.x*w-s.im.width*z/2,s.y*h-s.im.height*z/2+Math.sin(t*1.3+i)*5*k,s.im.width*z,s.im.height*z)});
-  c.fillStyle='#fff';for(let i=0;i<14;i++){const x=(i%2?.02+hsh(i)*.1:.88+hsh(i)*.1)*w,y=(.2+hsh(i+40)*.6)*h,r=(4+hsh(i+9)*9)*k*Math.abs(Math.sin(t*2+i*2));
-    c.beginPath();c.moveTo(x,y-r);c.quadraticCurveTo(x,y,x+r,y);c.quadraticCurveTo(x,y,x,y+r);c.quadraticCurveTo(x,y,x-r,y);c.quadraticCurveTo(x,y,x,y-r);c.fill()}}
-BGTYPES.splice(-1,0,['shake','Кристаллы и искры SHAKE']);
 function drawInserts(c,w,h){
   const o=FX.ins;if(!o.on||fmt=='1/1')return;const wide=fmt=='16/9',u=wide?h/868:w/485;
   const txt=(s,x,y,size,col,max,align='center',sp=0)=>{if(!s)return;c.font=`800 ${size*u}px Montserrat,Arial,sans-serif`;if('letterSpacing'in c)c.letterSpacing=sp*u+'px';

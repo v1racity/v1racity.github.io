@@ -400,6 +400,11 @@ html{-webkit-text-size-adjust:100%}
 .u6 .ch{order:-1;margin:0 0 1cqw}.u9 .ch{justify-content:space-between}
 .u10 .ch{position:absolute;left:44cqw;top:17cqw;translate:-50%;margin:0;font-size:.65em}
 
+/* размеры текста заданы жёстко, чтобы блок названия не залезал на соседей */
+.u .t{font-size:6cqw;line-height:7cqw;flex:none}.u .a{font-size:3.6cqw;line-height:4.6cqw;flex:none}
+.u .ch{font-size:2.7cqw;margin:1cqw 0 0;flex:none}.u .ch i{padding:0 2.4cqw;height:5cqw;line-height:1}
+.u6 .ch{margin:0 0 1cqw}.u10 .ch{position:absolute;left:44cqw;top:21cqw;translate:-50%;margin:0;font-size:2.2cqw}.u10 .ch i{height:4cqw}
+
 /* панели: стекло не уезжает при прокрутке */
 .side>.lgl,.uiset>.lgl{display:none}
 .side,#uiset,#inbox{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04))!important;backdrop-filter:blur(24px) saturate(1.6)!important;-webkit-backdrop-filter:blur(24px) saturate(1.6)!important;border:1px solid rgba(255,255,255,.25)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 24px 70px rgba(0,0,0,.4)}
@@ -436,3 +441,4 @@ html{-webkit-text-size-adjust:100%}
 .shake .ct .pp{width:calc(64*var(--x));height:calc(64*var(--x))}
 .pl.shake>.vl{left:calc(30*var(--x));right:calc(30*var(--x));top:calc(408*var(--x));height:calc(24*var(--x));font-size:calc(17*var(--x));color:inherit}
 .shake .vl input,.shake .vl>svg{display:none}.shake .vl b:first-child{margin-right:auto;display:flex;gap:.4em;align-items:center;font-size:calc(11*var(--x))}
+.u5 .vl>b+svg{display:none}

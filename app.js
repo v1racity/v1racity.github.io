@@ -248,7 +248,7 @@ function fit(){sc.width=stage.clientWidth;sc.height=stage.clientHeight;pcv.width
 new ResizeObserver(()=>{if(!$('#edit').hidden)fit()}).observe(stage);addEventListener('resize',()=>{pcv.width=innerWidth;pcv.height=innerHeight;bgL=null});
 function place(){const d=fmt=='16/9'?[pos,0]:fmt=='9/16'?[0,pos]:[0,0];
   const w=swayAt(swayT),W=pw.offsetWidth;
-  pw.style.transform=`translate(${d[0]+S.px[0]+w.x*W}px,${d[1]+S.py[0]+w.y*W}px) perspective(${W*2.6}px) rotateX(${w.rx}deg) rotateY(${w.ry}deg) rotate(${S.pr[0]+w.rz}deg) scale(${1+S.ps[0]})`;pw.style.cursor=fmt=='1/1'?'default':'grab';pw.style.touchAction=fmt=='1/1'?'auto':'none'}
+  pw.style.transform=`translate(${d[0]+S.px[0]+w.x*W}px,${d[1]+S.py[0]+w.y*W}px) perspective(${W*2.6}px) rotateX(${w.rx}deg) rotateY(${w.ry}deg) rotate(${S.pr[0]+w.rz}deg) scale(${1+S.ps[0]})`;const q=ioAt(vis,frac()<.5);pw.style.transform+=` translate(${q.x*W}px,${q.y*W}px) rotate(${q.r}deg) scale(${q.s*q.sx},${q.s})`;pw.style.cursor=fmt=='1/1'?'default':'grab';pw.style.touchAction=fmt=='1/1'?'auto':'none'}
 let sx0,sp0;pw.onpointerdown=e=>{if(fmt=='1/1'||e.target.isContentEditable||e.target.closest('input,[data-nodrag]'))return;dragging=1;sx0=fmt=='16/9'?e.clientX:e.clientY;sp0=pos;pw.setPointerCapture(e.pointerId)};
 pw.onpointermove=e=>{if(!dragging)return;const lim=(fmt=='16/9'?stage.clientWidth-pw.offsetWidth:stage.clientHeight-pw.offsetHeight)/2;pos=Math.max(-lim,Math.min(lim,sp0+(fmt=='16/9'?e.clientX:e.clientY)-sx0))};
 pw.onpointerup=()=>dragging=0;
