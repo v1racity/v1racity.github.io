@@ -403,7 +403,7 @@ function drawWaveX(c, R, f) {
       hh = Math.max(2, Math.min(1, src[i] * (1 + boost)) * R.h * grow), x = R.x + i * step + (step - bw) / 2;
     (i + .5 <= head ? pp : pu).addPath(rrPath(x, R.y + (R.h - hh) / 2, bw, hh, bw / 2));
   }
-  c.fillStyle = 'rgba(255,255,255,.34)'; c.fill(pu); c.fillStyle = '#fff'; c.fill(pp);
+  c.fillStyle = WU; c.fill(pu); c.fillStyle = WC; c.fill(pp);
 }
 function drawItems(c, sc, f, baseAlpha) {
   const dotColor = (col) => col;
@@ -446,12 +446,12 @@ function drawItems(c, sc, f, baseAlpha) {
       case 'knob': {
         const wv = sc.wave, cxk = wv.x + f.prog * wv.w, cyk = wv.y + wv.h / 2, r = it.R.w / 2;
         const p = new Path2D(); p.arc(cxk, cyk, r, 0, Math.PI * 2);
-        setShadow(c, it.sh); c.fillStyle = '#fff'; c.fill(p); break;
+        setShadow(c, it.sh); c.fillStyle = WC; c.fill(p); break;
       }
       case 'range': {
         const R = it.R, th = R.h, tr = it.tw / 2, cyr = R.y + R.h / 2, pw = R.w * it.p;
-        c.fillStyle = 'rgba(255,255,255,.2)'; c.fill(rrPath(R.x, cyr - th / 2, R.w, th, th / 2));
-        c.save(); c.clip(rrPath(R.x, cyr - th / 2, R.w, th, th / 2)); c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(R.x, cyr - th / 2, pw, th); c.restore();
+        c.fillStyle = WU; c.fill(rrPath(R.x, cyr - th / 2, R.w, th, th / 2));
+        c.save(); c.clip(rrPath(R.x, cyr - th / 2, R.w, th, th / 2)); c.fillStyle = WC; c.fillRect(R.x, cyr - th / 2, pw, th); c.restore();
         const tx = R.x + tr + it.p * (R.w - 2 * tr), tp = new Path2D(); tp.arc(tx, cyr, tr, 0, Math.PI * 2);
         setShadow(c, { color: 'rgba(0,0,0,.35)', x: 0, y: 2, b: 8 }); c.fillStyle = '#fff'; c.fill(tp); break;
       }

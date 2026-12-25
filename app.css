@@ -379,3 +379,24 @@ html{-webkit-text-size-adjust:100%}
 #uiset .palc{color:inherit}
 #tabbar .lg-tab-copy,#tabbar .lg-tab-copy *{color:var(--accl)!important}
 .palc label{justify-content:flex-start!important;margin:0}
+
+/* плашки: всегда в одну строку */
+.pl .ch{flex-wrap:nowrap;min-width:0}.pl .ch i{flex:none;white-space:nowrap}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.chiprow input{flex:1;min-width:0;padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:inherit;font:inherit;font-size:16px}
+.chiprow .chips{flex-basis:100%}
+
+/* шаблоны 4–10 */
+.sk .cov{width:100%}
+.sk.cen .top{grid-template-columns:1fr auto;grid-template-areas:"cov cov" "inf ab"}
+.sk.cen .cov{grid-area:cov;width:28cqw;justify-self:center}.sk.cen .inf{grid-area:inf}.sk.cen .ab{grid-area:ab;align-self:center}
+.sk.novol .vl input,.sk.novol .vl>svg{visibility:hidden}
+.sk.chipsup .inf{display:flex;flex-direction:column}.sk.chipsup .ch{order:-1;margin:0 0 .5em}
+.sk.row4 .ab{font-size:.95em}
+.sk.labels .vl{justify-content:space-between}.sk.labels .vl input,.sk.labels .vl>svg{display:none}
+.sk.labels .vl b{display:flex;align-items:center;gap:.4em}.sk.labels .vl span{font-size:.6em;font-weight:500}
+.sk.light{color:#3a0b22;text-shadow:none}
+.sk.light .cb,.sk.light .ab b,.sk.light .ch i{background:rgba(255,255,255,.6);border-color:rgba(224,21,107,.25)}
+.sk.light .a,.sk.light .ct{color:#c4105d}.sk.light .ct .pp{background:#e0156b;color:#fff}
+.sk.light .knob{background:#e0156b}
+.sk.capsule .wvw{background:rgba(255,255,255,.5);border-radius:99px;margin:0}

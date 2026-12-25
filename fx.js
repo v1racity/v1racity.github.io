@@ -3,6 +3,7 @@
  * Одни и те же функции используются в редакторе (app.js) и в рендере MP4 (render.js).
  */
 const FXDEF={
+  chips:{list:[['wave','Lossless']]},
   sway:{on:true,tilt:7,roll:2,shift:1.2,period:7,bg:1},
   ol:{on:false,style:'soft',color:'#000000',width:1},
   bg:{type:'snow',c1:'#ffffff',c2:'#ffffff',amount:1,size:1,speed:1}};

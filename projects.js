@@ -23,7 +23,7 @@ function collect(name){
   const user=gal.filter(g=>g.blob);
   return{name,ts:Date.now(),tpl,fmt,pos,val,txt,loop:loopOn,volume:volLevel,start:$('#st').value,end:$('#en').value,bgc:$('#bgc').value,
     moments:moments.map(m=>({...m})),glass:{...G},fx:fxClone(FX),
-    bgSel:galSel,bgFiles:user.map(g=>g.blob),
+    bgSel:galSel,bgn:BUILTIN_BG,bgFiles:user.map(g=>g.blob),
     song:songFile,cover:coverFile,font:FONTS[fi].blob?{name:FONTS[fi].name,blob:FONTS[fi].blob}:null,fontIndex:fi}}
 function saveProj(){
   const d=$('#nm'),i=$('#nmi');
@@ -68,11 +68,12 @@ async function openProj(id){
     $('#bgc').value=p.bgc;moments=normMoments(p.moments);
     loopOn=p.loop;$('#loopc').checked=loopOn;$('#brep').classList.toggle('on',loopOn);
     volLevel=p.volume;vol&&(vol.gain.value=volLevel);$('#vlr').value=volLevel;
-    p.bgFiles.forEach(f=>gal.push({src:URL.createObjectURL(f),blob:f}));pickBg(p.bgSel);
+    p.bgFiles.forEach(f=>gal.push({src:URL.createObjectURL(f),blob:f}));pickBg(p.bgSel>=(p.bgn||3)?p.bgSel+BUILTIN_BG-(p.bgn||3):p.bgSel);
     if(p.cover)await setCoverFile(p.cover);
     if(p.font){const i=await addFont(p.font.blob,p.font.name);if(i>=0)await pickF(i)}else await pickF(p.fontIndex<BUILTIN_FONTS?p.fontIndex:0);
     if(p.song)await loadSong(p.song,{start:p.start,end:p.end});
   }
+  if(!o.fx||!o.fx.chips)FX.chips.list=[['wave','Lossless'],...['chip1','chip2'].map(k=>(o.txt||{})[k]).filter(Boolean).map(t=>['none',t])];
   pos=o.pos||0;$('#sp').oninput();$('#shk').oninput();$('#psz').oninput();
   $$('#edit input[type=range]').forEach(fillR);upBg();upIO();
   const keep=pos;setFmt();pos=keep;drawMoments();fxUI()}

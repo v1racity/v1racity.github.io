@@ -210,7 +210,7 @@ function build(){
   <div class="hd"><b class="cb">${ic('chevd')}</b><div class="al"><small>воспроизводится из альбома</small><span contenteditable data-k="album"></span></div><b class="cb">${ic('more')}</b></div>
   <div class="top"><div class="wv l">${'<i></i>'.repeat(28)}</div><div class="cov" id="cov" onclick="cvIn.click()">${ic('image')}</div><div class="wv r">${'<i></i>'.repeat(28)}</div>
    <div class="inf"><div class="t" contenteditable data-k="title"></div><div class="a"><span contenteditable data-k="artist"></span><u>${ic('check')}</u></div>
-   <div class="ch"><i>${ic('wave')}Lossless</i><i contenteditable data-k="chip1"></i><i contenteditable data-k="chip2"></i></div></div>
+   <div class="ch"></div></div>
    <div class="ab"><b>${ic('plus')}</b><b>${ic('heart')}</b></div></div>
   <div class="wvw" id="wvw" data-nodrag role="slider" tabindex="0" aria-label="Перемотка"><canvas id="wvc"></canvas><i class="knob" id="knob"></i></div>
   <div class="tm"><span id="tc">0:00</span><span id="td">-0:00</span></div>
@@ -265,7 +265,7 @@ $('#cvIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f&&
 function setCover(){const c=$('#cov');if(!c||!cvImg)return;c.style.backgroundImage=`url(${cvImg.src})`;c.innerHTML='';c.style.opacity=1;addShines();
   const t=document.createElement('canvas');t.width=t.height=1;const g=t.getContext('2d');g.drawImage(cvImg,0,0,1,1);const d=g.getImageData(0,0,1,1).data;
   $('#pl').style.setProperty('--tint',`rgba(${d[0]},${d[1]},${d[2]},.55)`)}
-const BUILTIN_BG=3,BUILTIN_FONTS=4;
+let BUILTIN_BG=3,WC='#fff',WU='rgba(255,255,255,.34)';const BUILTIN_FONTS=4;
 let bgImg=null,galSel=-1;const gal=[{src:'bg/rich-witch.jpg'},{src:'bg/arcs.jpg'},{src:'bg/neon.jpg'}];
 const CF='filter' in CanvasRenderingContext2D.prototype;  // Safari/iOS не умеет ctx.filter: там размытие делаем сами
 function softBlur(x,pic,dx,dy,dw,dh,r,w,h){
@@ -447,7 +447,7 @@ function drawWave(t){
       boost=live*(.9*Math.exp(-dd*dd/14)+.45*(.5+.5*Math.sin(t/110+i*1.9))),
       hh=Math.max(2*d,Math.min(1,src[i]*(1+boost))*H*grow),x=i*step+(step-bw)/2;
     rr(i+.5<=head?pp:pu,x,(H-hh)/2,bw,hh,bw/2)}
-  g.fillStyle='rgba(255,255,255,.34)';g.fill(pu);g.fillStyle='#fff';g.fill(pp);
+  g.fillStyle=WU;g.fill(pu);g.fillStyle=WC;g.fill(pp);
   knob.style.left=(prog*100)+'%'}
 
 function loop(t){
