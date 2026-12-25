@@ -419,7 +419,7 @@ function paintStage(t){const w=sc.width,h=sc.height;sx.fillStyle=$('#bgc').value
   const sw=swayAt(swayT);sx.save();sx.translate(w/2+S.bx[0]+sw.bx*w,h/2+S.by[0]+sw.by*w);sx.rotate(sw.br*Math.PI/180);const z=1.12+S.bs[0]+(FX.sway.on?.04*FX.sway.bg:0);sx.scale(z,z);sx.translate(-w/2,-h/2);
   if(bc)sx.drawImage(bc,0,0);else{const r=sx.createRadialGradient(w*.75,h*.8,0,w*.75,h*.8,Math.max(w,h)*.6);r.addColorStop(0,'rgba(140,10,26,.42)');r.addColorStop(1,'rgba(140,10,26,0)');sx.fillStyle=r;sx.fillRect(0,0,w,h)}
   sx.restore();sx.save();sx.translate(S.fx[0],S.fy[0]);
-  if(FX.bg.type=='snow')drawParts(sx,w,h,t,false,FX.bg.c1,FX.bg.c2);else if(FX.bg.type!='none')drawBgObjects(sx,w,h,swayT*1000);sx.restore()}
+  if(FX.bg.type=='snow')drawParts(sx,w,h,t,false,FX.bg.c1,FX.bg.c2);else if(FX.bg.type!='none')drawBgObjects(sx,w,h,swayT*1000);sx.restore();drawInserts(sx,w,h)}
 /* физика: плеер, интерфейс, фон и снег двигаются с разной жёсткостью, поэтому появляется глубина */
 const S={},K={px:[170,15],py:[170,15],pr:[150,13],ps:[190,16],ix:[80,10],iy:[80,10],bx:[55,8],by:[55,8],bs:[60,9],fx:[110,10],fy:[110,10]};
 for(const k in K)S[k]=[0,0];

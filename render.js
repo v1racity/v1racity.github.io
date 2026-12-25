@@ -325,7 +325,7 @@ function paintStageX(c, w, h, st, bigBg, bgc) {
   c.save(); c.translate(w / 2 + S.bx[0] + sw.bx * w, h / 2 + S.by[0] + sw.by * w); c.rotate(sw.br * Math.PI / 180); const z = 1.12 + S.bs[0] + (FX.sway.on ? .04 * FX.sway.bg : 0); c.scale(z, z); c.translate(-w / 2, -h / 2);
   if (bigBg) c.drawImage(bigBg, 0, 0, w, h);
   else { const r = c.createRadialGradient(w * .75, h * .8, 0, w * .75, h * .8, Math.max(w, h) * .6); r.addColorStop(0, 'rgba(140,10,26,.42)'); r.addColorStop(1, 'rgba(140,10,26,0)'); c.fillStyle = r; c.fillRect(0, 0, w, h) }
-  c.restore(); c.save(); c.translate(S.fx[0], S.fy[0]); if (FX.bg.type === 'snow') drawPartsX(c, w, h, st.tms, st.parts, st.gl); else if (FX.bg.type !== 'none') drawBgObjects(c, w, h, st.tms); c.restore();
+  c.restore(); c.save(); c.translate(S.fx[0], S.fy[0]); if (FX.bg.type === 'snow') drawPartsX(c, w, h, st.tms, st.parts, st.gl); else if (FX.bg.type !== 'none') drawBgObjects(c, w, h, st.tms); c.restore(); drawInserts(c, w, h);
 }
 
 /* ───────────────────────── 5. стекло ───────────────────────── */

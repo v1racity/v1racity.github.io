@@ -3,6 +3,7 @@
  * Одни и те же функции используются в редакторе (app.js) и в рендере MP4 (render.js).
  */
 const FXDEF={
+  ins:{on:false,island:true,title:'',sub:'',left:'',right:'',big:'',color:'#e0156b'},
   chips:{list:[['wave','Lossless']]},
   sway:{on:true,tilt:7,roll:2,shift:1.2,period:7,bg:1},
   ol:{on:false,style:'soft',color:'#000000',width:1},
@@ -64,6 +65,7 @@ function sprite(type,col,v){
   return sprites[key]=cv}
 /* рисует выбранные объекты; положение зависит только от времени, поэтому рендер совпадает с превью */
 function drawBgObjects(c,w,h,tms){
+  if(FX.bg.type=='shake')return drawShake(c,w,h,tms);
   const b=FX.bg,t=tms/1000,u=Math.min(w,h),base={stars:26,bubbles:24,hearts:22}[b.type]||20,n=Math.round(base*b.amount);
   for(let i=0;i<n;i++){
     const r=k=>hsh(i*13+k),z=(i+.5)/n,S=u*(.035+.11*z*z+.02*r(1))*b.size,up=b.type=='bubbles'||b.type=='hearts';
