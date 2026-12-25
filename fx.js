@@ -107,6 +107,23 @@ function fxCheck(box,obj,key,name,after){
 function fxChips(box,list,cur,pick){
   const d=document.createElement('div');d.className='chips';
   list.forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;if(k==cur)b.className='on';b.onclick=()=>pick(k);d.append(b)});box.append(d)}
+/* маленькие картинки эффектов для списка; рисуются по одной, чтобы телефон не замирал */
+const thumbs={};let thumbQ=[],thumbT=0;
+function thumb(k){
+  const cv=document.createElement('canvas');cv.width=cv.height=112;const c=cv.getContext('2d');
+  if(ART[k]){const o=ART[k];c.translate(11.2,11.2);c.scale(.896,.896);c.lineJoin='round';o.draw(c,o.c[0],o.c[1],0,.2)}
+  else if(k=='snow'||k=='none'){c.strokeStyle='#fff';c.lineWidth=5;c.lineCap='round';c.beginPath();
+    if(k=='none'){c.arc(56,56,30,0,7);c.moveTo(35,77);c.lineTo(77,35)}else for(const[x,y]of[[20,34],[52,20],[40,66],[74,48],[60,92]]){c.moveTo(x,y);c.lineTo(x+22,y+7)}c.stroke()}
+  else c.drawImage(sprite(k,BGCOL[k][0],1),0,0,112,112);
+  return cv.toDataURL()}
+function thumbStep(){const t0=performance.now();while(thumbQ.length&&performance.now()-t0<12){const[k,img]=thumbQ.shift();img.src=thumbs[k]||(thumbs[k]=thumb(k))}thumbT=thumbQ.length?setTimeout(thumbStep,16):0}
+let pickScroll=0;
+function fxPicker(box,cur,pick){
+  const d=document.createElement('div');d.className='fxgrid';thumbQ=[];
+  BGTYPES.forEach(([k,n])=>{const b=document.createElement('button'),img=new Image(),s=document.createElement('span');s.textContent=n;img.alt='';
+    if(k==cur)b.className='on';b.onclick=()=>{pickScroll=d.scrollTop;pick(k)};b.append(img,s);d.append(b);
+    if(thumbs[k])img.src=thumbs[k];else thumbQ.push([k,img])});
+  box.append(d);d.scrollTop=pickScroll;if(thumbQ.length&&!thumbT)thumbT=setTimeout(thumbStep,30)}
 function fxColor(box,obj,key,name,after){
   const l=document.createElement('label'),i=document.createElement('input');l.textContent=name;i.type='color';i.value=obj[key];
   i.oninput=()=>{obj[key]=i.value;after&&after()};l.append(i);box.append(l)}
@@ -129,7 +146,7 @@ function fxUI(){
   fxColor(ol,O,'color','Цвет обводки',applyOutline);
   fxSlider(ol,O,'width','Толщина',.4,2.5,.1,fx1,applyOutline);
   const B=FX.bg;
-  fxChips(bg,BGTYPES,B.type,k=>{B.type=k;if(BGCOL[k])[B.c1,B.c2]=BGCOL[k];fxUI()});
+  fxPicker(bg,B.type,k=>{B.type=k;if(BGCOL[k])[B.c1,B.c2]=BGCOL[k];fxUI()});
   if(B.type!='none'){
     fxColor(bg,B,'c1','Цвет 1');fxColor(bg,B,'c2','Цвет 2');
     if(B.type!='snow'){fxSlider(bg,B,'amount','Количество',.3,2.5,.1,fxPct);fxSlider(bg,B,'size','Размер',.4,2.2,.1,fxPct);fxSlider(bg,B,'speed','Скорость',0,3,.1,fxPct)}}

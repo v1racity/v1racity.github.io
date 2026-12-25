@@ -1,0 +1,78 @@
+/* LIQUIDMUSIC · «жидкое стекло»: блики по краям, объём, удобные вкладки. Подключается после app.css. */
+:root{--rim:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(255,255,255,.12),inset 1px 0 0 rgba(255,255,255,.08),inset -1px 0 0 rgba(255,255,255,.08),inset 0 14px 24px -18px rgba(255,255,255,.5)}
+
+/* кнопки */
+.btn{background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.05));border-color:rgba(255,255,255,.16);box-shadow:var(--rim),0 8px 22px -12px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent}
+.btn:active{transform:scale(.95)}
+[data-t=l] .btn{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.45))}
+.btn.main,[data-t=l] .btn.main{color:#fff;border-color:rgba(255,255,255,.3);background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0) 48%),linear-gradient(120deg,var(--red),var(--red2) 55%,var(--accl));
+  box-shadow:var(--rim),0 12px 30px -10px rgba(var(--accrgb),.95)}
+
+/* карточки и панели */
+.glass{box-shadow:var(--rim),0 22px 55px -18px rgba(0,0,0,.55)}
+[data-t=l] .glass{box-shadow:inset 0 1px 0 #fff,0 18px 44px -18px rgba(70,80,130,.35)}
+
+/* значки шаблонов: цветное стекло */
+.ico{isolation:isolate}
+.ico::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
+  background:radial-gradient(90% 70% at 25% 8%,rgba(255,255,255,.3),transparent 55%),radial-gradient(80% 80% at 85% 100%,rgba(var(--accrgb),.55),transparent 70%)}
+.ap:nth-child(3n+2) .ico::before{background:radial-gradient(90% 70% at 25% 8%,rgba(255,255,255,.3),transparent 55%),radial-gradient(80% 80% at 85% 100%,rgba(140,70,230,.45),transparent 70%)}
+.ap:nth-child(3n) .ico::before{background:radial-gradient(90% 70% at 25% 8%,rgba(255,255,255,.3),transparent 55%),radial-gradient(80% 80% at 85% 100%,rgba(50,130,240,.4),transparent 70%)}
+.ico>svg.pv{z-index:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
+
+/* вкладки редактора */
+#ptabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px;border-radius:24px;background:rgba(0,0,0,.2);box-shadow:inset 0 1px 6px rgba(0,0,0,.35)}
+#ptabs button{flex-direction:column;justify-content:center;gap:4px;padding:9px 2px;border-radius:19px;font-size:11.5px;text-align:center;border:0;transition:background .3s,opacity .3s}
+#ptabs button.on{background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(var(--accrgb),.42));box-shadow:var(--rim),0 6px 16px -8px rgba(var(--accrgb),1)}
+#ptabs button span{display:flex}
+[data-t=l] #ptabs{background:rgba(0,0,0,.06)}
+[data-t=l] #ptabs button.on{background:linear-gradient(180deg,#fff,rgba(var(--accrgb),.2))}
+
+/* заголовки, поля, ползунки, переключатели */
+.side h4{display:flex;align-items:center;gap:10px}.side h4::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.25),transparent)}
+.side input[type=text],.insi,.chiprow input,.fld input{box-shadow:inset 0 2px 8px rgba(0,0,0,.25),inset 0 -1px 0 rgba(255,255,255,.18)}
+:is(.side,.uiset) input[type=range]{background:linear-gradient(90deg,var(--accl) 0,#fff var(--p),rgba(255,255,255,.17) var(--p));height:8px}
+:is(.side,.uiset) input[type=range]::-webkit-slider-thumb{width:24px;height:24px;background:radial-gradient(circle at 35% 28%,#fff 40%,#dfe2ee);box-shadow:inset 0 -2px 4px rgba(0,0,0,.18),0 3px 10px rgba(0,0,0,.4)}
+[data-t=l] .hand path{stroke:#4a3d5e}
+@media(max-width:860px){:is(.side,.uiset) input[type=range]{height:28px;padding:10px 0;background-clip:content-box;-webkit-background-clip:content-box}}
+label.chk input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:26px;margin:0;border-radius:99px;position:relative;cursor:pointer;background:rgba(255,255,255,.18);box-shadow:inset 0 2px 5px rgba(0,0,0,.3);transition:background .25s}
+label.chk input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.35);transition:transform .3s var(--spring)}
+label.chk input[type=checkbox]:checked{background:linear-gradient(120deg,var(--red),var(--accl))}
+label.chk input[type=checkbox]:checked::after{transform:translateX(18px)}
+.chips button{box-shadow:var(--rim)}
+.chips button.on{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(var(--accrgb),.75));border-color:rgba(255,255,255,.6);color:#fff}
+
+/* выбор эффекта картинками */
+.fxgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:340px;overflow:auto;padding:4px;margin:8px -4px 0;scrollbar-width:thin;position:relative}
+.fxgrid button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;min-height:98px;padding:8px 2px;border:1px solid rgba(255,255,255,.14);border-radius:20px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));box-shadow:var(--rim);font-size:11px;line-height:1.2;content-visibility:auto;contain-intrinsic-size:98px}
+.fxgrid button.on{border-color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(var(--accrgb),.6))}
+.fxgrid img{width:56px;height:56px}
+[data-t=l] .fxgrid button{background:rgba(60,40,90,.55);color:#fff}
+
+/* телефоны и планшеты: стекло без шейдера и без размытия, чтобы не тормозило */
+.lite .glass[data-lg]{background:linear-gradient(155deg,rgba(255,255,255,.17),rgba(255,255,255,.04) 45%,rgba(255,255,255,.09));border-color:rgba(255,255,255,.2)}
+[data-t=l].lite .glass[data-lg]{background:linear-gradient(155deg,rgba(255,255,255,.85),rgba(255,255,255,.45))}
+.lite .side,.lite #uiset,.lite #inbox{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.lite #uiset{background:rgba(16,16,22,.97)!important}.lite #inbox{background:rgba(22,20,30,.97)!important}
+[data-t=l].lite #uiset,[data-t=l].lite #inbox{background:rgba(244,244,249,.98)!important}
+.lite h1,.lite .big{animation:none}
+.lite .ov{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(6,5,10,.86)}
+.lite .toast{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(20,21,28,.95)}
+.lite .pl{animation:none}
+.lite .ico{transition:transform .25s}
+.lite .dock>div{gap:4px;padding:6px;border-radius:99px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(180deg,rgba(62,52,74,.96),rgba(28,24,38,.97));box-shadow:var(--rim),0 16px 40px -10px rgba(0,0,0,.7)}
+.lite .dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:52px;height:52px;padding:0 14px;border:0;border-radius:99px;background:none;font-size:11px;cursor:pointer}
+.lite .dock button.on{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(var(--accrgb),.55));box-shadow:var(--rim)}
+[data-t=l].lite .dock>div{background:rgba(250,250,253,.97)}
+.lite #edmenu{display:none}
+
+@media(max-width:860px){
+  /* вкладки в один ряд с прокруткой пальцем */
+  #ptabs{display:flex;overflow-x:auto;scrollbar-width:none;position:relative;scroll-snap-type:x proximity}
+  #ptabs::-webkit-scrollbar{display:none}
+  #ptabs button{flex:0 0 72px;min-height:56px;scroll-snap-align:center}
+  .btn,.chips button{min-height:40px}
+  .fxgrid{max-height:300px}
+}
+.lite body::after{display:none}

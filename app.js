@@ -26,7 +26,7 @@ let UI={...UID};try{UI={...UID,...JSON.parse(localStorage.lm_ui||'{}')}}catch{}
 /* телефоны и планшеты: лёгкий редактор без шейдера стекла (в MP4 стекло остаётся полным) */
 const LITE=matchMedia('(max-width:860px),(pointer:coarse)').matches;
 if(LITE)document.documentElement.classList.add('lite');
-const mountLG=e=>{if(LITE&&e.closest('#edit'))return;if(!e._lg&&window.LG)e._lg=LG.mount(e,{...UI})};
+const mountLG=e=>{if(LITE)return;if(!e._lg&&window.LG)e._lg=LG.mount(e,{...UI})};
 let TB,DM,EM;
 function syncRoot(){const r=document.documentElement.style;r.setProperty('--lg-glass-bend',UI.bend);r.setProperty('--lg-glass-dispersion',UI.dispersion);r.setProperty('--lg-rim-shine',UI.rim)}
 function applyUI(){syncRoot();$$('[data-lg]').forEach(e=>e._lg&&e._lg.update({...UI}));[TB,DM,EM].forEach(x=>x&&x.redraw())}
@@ -37,8 +37,16 @@ function openUI(){closeInbox();$('#uiset').hidden=false;mountLG($('#uiset'));syn
 function closeUI(){$('#uiset').hidden=true}
 function resetUI(){UI={...UID};try{localStorage.removeItem('lm_ui')}catch{}syncUI();applyUI()}
 syncRoot();
+/* лёгкий док для телефонов: обычные кнопки вместо шейдерных */
+function liteDock(){
+  const t=$('#tabbar'),m=$('#dmenu');
+  t.innerHTML=[['grid','Шаблоны'],['folder','Проекты']].map(([i,n],k)=>`<button class="${k?'':'on'}">${ic(i)}<span>${n}</span></button>`).join('');
+  const b=[...t.children];b.forEach((x,k)=>x.onclick=()=>setTab(k));
+  m.innerHTML=`<button aria-label="Сменить тему">${ic('sun')}</button><button aria-label="Telegram">${ic('send')}</button>`;
+  m.children[0].onclick=theme;m.children[1].onclick=()=>window.open('https://t.me/neirosamka','_blank','noopener');
+  TB={set:v=>b.forEach((x,k)=>x.classList.toggle('on',String(k)==v)),redraw(){}}}
 function mountDock(){
-  if(TB||!window.LG)return;
+  if(TB)return;if(LITE)return liteDock();if(!window.LG)return;
   TB=LG.mountTabBar($('#tabbar'),{label:'Разделы',value:'0',items:[{value:'0',label:'Шаблоны',d:P.grid},{value:'1',label:'Проекты',d:P.folder}],onChange:v=>setTab(+v)});
   DM=LG.mountMenu($('#dmenu'),{label:'Меню',align:'end',items:[
     {label:'Сменить тему',d:P.sun,onSelect:()=>theme({clientX:innerWidth/2,clientY:innerHeight-60})},
@@ -46,7 +54,7 @@ function mountDock(){
     {label:'Профиль и сообщения',d:P.user,onSelect:openInbox},
     {label:'Telegram',d:P.send,onSelect:()=>window.open('https://t.me/neirosamka','_blank','noopener')}]})}
 function mountEdMenu(){
-  if(EM||!window.LG)return;
+  if(EM||LITE||!window.LG)return;
   EM=LG.mountMenu($('#edmenu'),{label:'Ещё',align:'end',items:[
     {label:'Сохранить проект',d:P.folder,onSelect:saveProj},
     {label:'Сохранить в MP4',d:P.download,onSelect:exp},
@@ -175,7 +183,7 @@ const au=new Audio();au.preservesPitch=false;au.preload='auto';
 let ac,an,buf,tbuf,fade,vol,volLevel=.7;
 let abuf=null,peaks=null,peakTimer=0,live=0,vis=1,prevT=0,flash=0,loopOn=false,needG=false,plLG=null,moments=[];
 const NB=96,PH=Array.from({length:NB},(_,i)=>.22+.78*Math.abs(Math.sin(i*1.7)*Math.cos(i*.53)));
-const sc=$('#sc'),sx=sc.getContext('2d'),pcv=$('#pcv'),px=pcv.getContext('2d'),pw=$('#pw'),stage=$('#stage');
+const sc=$('#sc'),sx=sc.getContext('2d',{alpha:false}),pcv=$('#pcv'),px=pcv.getContext('2d'),pw=$('#pw'),stage=$('#stage');
 const IN=()=>+$('#intro').value,OUT=()=>+$('#outro').value,A0=()=>+$('#st').value||0,B0=()=>+$('#en').value||0;
 let pl,wvc,wvx,knob,eTc,eTd,SW=[],wvwEl;
 
@@ -241,14 +249,16 @@ function openEd(t){
   $$('#edit input[type=range]').forEach(fillR);upBg();upIO();setFmt();drawMoments();fxUI();
 }
 function leaveEd(){go('home')}
-const edSeg=seg($('#ptabs'),i=>$$('.pane').forEach((p,j)=>p.classList.toggle('on',i==j)));
+const edSeg=seg($('#ptabs'),i=>{$$('.pane').forEach((p,j)=>p.classList.toggle('on',i==j));
+  const t=$('#ptabs'),b=t.querySelectorAll('button')[i];b&&t.scrollTo({left:b.offsetLeft-(t.clientWidth-b.offsetWidth)/2,behavior:'smooth'})});
 const fmSeg=seg($('#fm'),i=>{fmt=['1/1','9/16','16/9'][i];setFmt()});
 function setFmt(){const r={'1/1':1,'9/16':.5625,'16/9':1.7778}[fmt];stage.style.setProperty('--r',r);fmSeg(['1/1','9/16','16/9'].indexOf(fmt));pos=0;setTimeout(fit,750);fit()}
 function fit(){sc.width=stage.clientWidth;sc.height=stage.clientHeight;pcv.width=innerWidth;pcv.height=innerHeight;bgL=null;rebuildBg()}
 new ResizeObserver(()=>{if(!$('#edit').hidden)fit()}).observe(stage);addEventListener('resize',()=>{pcv.width=innerWidth;pcv.height=innerHeight;bgL=null});
 function place(){const d=fmt=='16/9'?[pos,0]:fmt=='9/16'?[0,pos]:[0,0];
-  const w=swayAt(swayT),W=pw.offsetWidth;
+  const w=swayAt(swayT),W=pwW||(pwW=pw.offsetWidth);
   pw.style.transform=`translate(${d[0]+S.px[0]+w.x*W}px,${d[1]+S.py[0]+w.y*W}px) perspective(${W*2.6}px) rotateX(${w.rx}deg) rotateY(${w.ry}deg) rotate(${S.pr[0]+w.rz}deg) scale(${1+S.ps[0]})`;const q=ioAt(vis,frac()<.5);pw.style.transform+=` translate(${q.x*W}px,${q.y*W}px) rotate(${q.r}deg) scale(${q.s*q.sx},${q.s})`;pw.style.cursor=fmt=='1/1'?'default':'grab';pw.style.touchAction=fmt=='1/1'?'auto':'none'}
+let pwW=0;new ResizeObserver(()=>pwW=pw.offsetWidth).observe(pw);
 let sx0,sp0;pw.onpointerdown=e=>{if(fmt=='1/1'||e.target.isContentEditable||e.target.closest('input,[data-nodrag]'))return;dragging=1;sx0=fmt=='16/9'?e.clientX:e.clientY;sp0=pos;pw.setPointerCapture(e.pointerId)};
 pw.onpointermove=e=>{if(!dragging)return;const lim=(fmt=='16/9'?stage.clientWidth-pw.offsetWidth:stage.clientHeight-pw.offsetHeight)/2;pos=Math.max(-lim,Math.min(lim,sp0+(fmt=='16/9'?e.clientX:e.clientY)-sx0))};
 pw.onpointerup=()=>dragging=0;
@@ -415,7 +425,10 @@ function paintPage(t){const l=document.documentElement.dataset.t=='l';if(!bgL||b
   blob(px,w*(.22+.1*Math.sin(k*.23)),h*(.28+.1*Math.cos(k*.17)),R*.45,rgba(PAL.g1,l?.16:.22));
   blob(px,w*(.8+.08*Math.cos(k*.15)),h*(.7+.08*Math.sin(k*.21)),R*.5,rgba(PAL.g2,l?.14:.16));
   blob(px,w*(.5+.12*Math.sin(k*.11)),h*.98,R*.4,rgba(PAL.g3,l?.1:.14));
-  px.globalCompositeOperation='source-over';drawParts(px,w,h,t,l,PAL.snow,PAL.snow)}
+  px.globalCompositeOperation='source-over';
+  if(!LITE)return drawParts(px,w,h,t,l,PAL.snow,PAL.snow);
+  for(let i=0;i<26;i++){const x=hsh(i+3)*w,y=hsh(i+91)*h,r=1.5+Math.pow(hsh(i+17),3)*7;px.fillStyle=l?'rgba(120,110,150,.3)':rgba(PAL.snow,.18+.4*hsh(i+5));px.beginPath();px.moveTo(x,y-r);
+    for(const[a,b]of[[r,0],[0,r],[-r,0],[0,-r]])px.quadraticCurveTo(x,y,x+a,y+b);px.fill()}}
 function paintStage(t){const w=sc.width,h=sc.height;sx.fillStyle=$('#bgc').value;sx.fillRect(0,0,w,h);
   const sw=swayAt(swayT);sx.save();sx.translate(w/2+S.bx[0]+sw.bx*w,h/2+S.by[0]+sw.by*w);sx.rotate(sw.br*Math.PI/180);const z=1.12+S.bs[0]+(FX.sway.on?.04*FX.sway.bg:0);sx.scale(z,z);sx.translate(-w/2,-h/2);
   if(bc)sx.drawImage(bc,0,0);else{const r=sx.createRadialGradient(w*.75,h*.8,0,w*.75,h*.8,Math.max(w,h)*.6);r.addColorStop(0,'rgba(140,10,26,.42)');r.addColorStop(1,'rgba(140,10,26,0)');sx.fillStyle=r;sx.fillRect(0,0,w,h)}
@@ -438,6 +451,9 @@ function analyse(now){
   const I=beat(buf,now);if(I)onHit(I)}
 
 /* динамичная дорожка: реальная форма волны + «дыхание» от текущей громкости, ползунок на позиции */
+/* пишем в страницу только изменения: лишние записи заставляют телефон пересчитывать стили */
+const putVar=(e,k,v)=>{const c=e._c||(e._c={});if(c[k]!==v){c[k]=v;e.style.setProperty(k,v)}};
+const putText=(e,v)=>{if(e._t!==v){e._t=v;e.textContent=v}};
 const rr=(p,x,y,w,h,r)=>p.roundRect?p.roundRect(x,y,w,h,r):p.rect(x,y,w,h);
 function drawWave(t){
   if(!wvc)return;const g=wvx,W=wvc.width,H=wvc.height;g.clearRect(0,0,W,H);
@@ -449,14 +465,14 @@ function drawWave(t){
     if(!LINE)rr(i+.5<=head?pp:pu,x,(H-hh)/2,bw,hh,bw/2)}
   if(LINE){const th=4*d;rr(pu,0,(H-th)/2,W,th,th/2);rr(pp,0,(H-th)/2,W*prog*sm(vis),th,th/2)}
   g.fillStyle=WU;g.fill(pu);g.fillStyle=WC;g.fill(pp);
-  knob.style.left=(prog*100)+'%'}
+  putVar(knob,'left',(prog*100).toFixed(2)+'%')}
 
 function loop(t){
   if(document.hidden)return requestAnimationFrame(loop);
   const editing=!$('#edit').hidden,lite=LITE&&editing;
   if(lite&&t-tp<30)return requestAnimationFrame(loop);          // в лёгком режиме 30 кадров в секунду
   const dt=Math.min(.034,(t-tp)/1000||.016);tp=t;stepParts();if(lite)stepParts();
-  if(!bgL||(!lite&&t-lastBg>32&&t-lastScroll>160)){lastBg=t;paintPage(t)}
+  if(!bgL||(!LITE&&t-lastBg>32&&t-lastScroll>160)){lastBg=t;paintPage(t)}
   const hidden=lite&&pvMin&&!$('#edit').classList.contains('rec');
   if(editing){
     const a=A0(),b=B0(),cur=au.currentTime,playing=!au.paused&&!!au.src;
@@ -470,11 +486,11 @@ function loop(t){
     vis+=(target-vis)*(1-Math.exp(-dt*(playing?14:5)));if(Math.abs(target-vis)<.002)vis=target;
     if(playing&&fade)fade.gain.setTargetAtTime(gainAt(cur),ac.currentTime,.05);
     if(needG)applyGlass();
-    if(pl&&!hidden){pl.style.setProperty('--v',vis.toFixed(4));pl.style.setProperty('--ix',S.ix[0]+'px');pl.style.setProperty('--iy',S.iy[0]+'px');pl.style.setProperty('--k',kick.toFixed(3));
-      eTc.textContent=fm2(cur-a);eTd.textContent='-'+fm2(b-cur);drawWave(t);
+    if(pl&&!hidden){putVar(pl,'--v',vis.toFixed(3));putVar(pl,'--ix',S.ix[0].toFixed(1)+'px');putVar(pl,'--iy',S.iy[0].toFixed(1)+'px');putVar(pl,'--k',kick.toFixed(2));
+      putText(eTc,fm2(cur-a));putText(eTd,'-'+fm2(b-cur));drawWave(t);
       if(playing&&an)SW.forEach((e,i)=>e.style.height=(8+Math.min(1,buf[Math.min(500,Math.floor(2+Math.pow(1.19,i%28)*1.2))]/255)*92)+'%');else SW.forEach(e=>e.style.height='8%')}
-    const f=frac();$('#tlf').style.width=f*100+'%';$('#tlk').style.left=f*100+'%';$('#tlc').textContent=fm2(cur-a);
-    swayT+=dt;stepShines();physics(dt);kick*=Math.pow(.02,dt);flash*=Math.pow(.004,dt);$('#fx').style.opacity=flash<.01?0:flash.toFixed(3);
+    const f=(frac()*100).toFixed(1)+'%';putVar($('#tlf'),'width',f);putVar($('#tlk'),'left',f);putText($('#tlc'),fm2(cur-a));
+    swayT+=dt;stepShines();physics(dt);kick*=Math.pow(.02,dt);flash*=Math.pow(.004,dt);putVar($('#fx'),'opacity',flash<.01?'0':flash.toFixed(3));
     if(!hidden){paintStage(t);place()}}
   requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
