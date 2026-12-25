@@ -386,18 +386,19 @@ html{-webkit-text-size-adjust:100%}
 .chiprow input{flex:1;min-width:0;padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:inherit;font:inherit;font-size:16px}
 .chiprow .chips{flex-basis:100%}
 
-/* шаблоны 5–10 */
-.u .cov{grid-area:cov;width:100%}.u .inf{grid-area:inf}.u .ab{grid-area:ab}.u .wv.r{grid-area:wr;display:flex;height:7cqw}
-.u .wv.r i{flex-basis:.7cqw}
-.u5 .top{grid-template:"cov inf" "cov wr" "cov ab"/36cqw 1fr}.u5 .ab{justify-content:space-between}.u5 .vl b:first-child,.u8 .vl b:first-child{margin-right:auto;display:flex;gap:.4em}
-.u5 .vl span,.u8 .vl span,.u9 .vl span{font-size:.55em}
-.u6 .top{grid-template:"cov inf" "cov ab" "wr wr"/38cqw 1fr}.u6 .inf{display:flex;flex-direction:column}.u6 .ch{order:-1;margin:0 0 .5em}.u6 .wv.r{height:8cqw}.u6 .t{font-size:2.5em}
-.u6 .vl{flex-wrap:wrap;justify-content:space-between;row-gap:1cqw}.u6 .vl input{flex:1 1 70%}.u6 .vl b{order:2;display:flex;gap:.3em;align-items:center}.u6 .vl span{font-size:.55em}
-.u7 .top{grid-template:"cov inf" "cov wr" "ab ab"/36cqw 1fr}.u7 .ab{justify-content:center;gap:5cqw}.u7 .ab b{width:2.6em;height:2.6em}
-.u8 .top,.u10 .top{grid-template:"cov cov cov" "inf wr ab"/1fr 14cqw auto}.u8 .cov,.u9 .cov{width:32cqw;justify-self:center}
-.u8 .vl input,.u8 .vl>svg{display:none}.u8 .ct .pp{width:2.3em;height:2.3em}
-.u9 .top{grid-template:"cov cov" "inf ab"/1fr auto}.u9 .ch{justify-content:space-between;width:80cqw}.u9 .wvw{height:10cqw}
-.u10 .cov{width:40cqw;justify-self:center}.u10 .ch{justify-content:center;width:88cqw;margin-top:.3em}.u10 .ab b{width:2.3em;height:2.3em}
+/* шаблоны 5–10: места блоков задаёт tpl.js */
+.pl{overflow:clip}.pl .t,.pl .al span{white-space:nowrap;overflow:clip;display:block;max-width:100%}
+.pl .a>span{white-space:nowrap;overflow:clip;min-width:0}
+.pl.u{display:block;padding:0}.pl.u>.top{display:block;pointer-events:none}.u .top>*{pointer-events:auto}
+.u .inf{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+.u .wv.r{display:flex}.u .wv.r i{flex-basis:.7cqw}
+.u .ab{display:flex;align-items:center;justify-content:space-between;font-size:1.1em}.u7 .ab{justify-content:center;gap:6cqw}.u7 .ab b{width:2.8em;height:2.8em}
+.u8 .ab,.u9 .ab,.u10 .ab{justify-content:flex-end;gap:2cqw}
+.u .vl span{font-size:.55em;white-space:nowrap}.u .vl b{display:flex;gap:.35em;align-items:center}
+.u5 .vl{flex-wrap:wrap;align-content:space-between}.u5 .vl input{flex:1 1 70%}.u5 .vl b:first-of-type{margin-right:auto}
+.u6 .vl{justify-content:space-between}.u6 .vl input,.u6 .vl>svg,.u8 .vl input,.u8 .vl>svg{display:none}.u8 .vl b:first-child{margin-right:auto}
+.u6 .ch{order:-1;margin:0 0 1cqw}.u9 .ch{justify-content:space-between}
+.u10 .ch{position:absolute;left:44cqw;top:17cqw;translate:-50%;margin:0;font-size:.65em}
 
 /* панели: стекло не уезжает при прокрутке */
 .side>.lgl,.uiset>.lgl{display:none}

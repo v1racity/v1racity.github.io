@@ -13,10 +13,12 @@ Object.assign(P,{
 const CHIPIC=['none','wave','headphones','airpods','music','disc','mic','heart','star','sparkle','diamond','crown','fire','bolt','explicit'];
 /* уменьшаем плашки и название, пока всё не помещается над дорожкой */
 function fitPlayer(){
-  const top=$('#pl .top'),ch=$('#pl .ch'),t=$('#pl .t');if(!top||!ch||!top.clientWidth)return;
-  ch.style.fontSize=t.style.fontSize='';
-  for(let k=.82;ch.scrollWidth>ch.clientWidth+1&&k>.4;k-=.04)ch.style.fontSize=k+'em';
-  for(let k=1.9;top.scrollHeight>top.clientHeight+2&&k>1;k-=.1)t.style.fontSize=k+'em'}
+  const pl=$('#pl'),ch=$('#pl .ch');if(!pl||!ch||!pl.clientWidth)return;
+  for(const e of $$('#pl .t, #pl .a>span, #pl .al span, #pl .pill')){e.style.fontSize='';const base=parseFloat(getComputedStyle(e).fontSize);
+    for(let k=.95;e.scrollWidth>e.clientWidth+1&&k>.15;k-=.03)e.style.fontSize=base*k+'px'}
+  ch.style.fontSize='';const base=parseFloat(getComputedStyle(ch).fontSize);
+  for(let k=.95;ch.scrollWidth>ch.clientWidth+1&&k>.4;k-=.05)ch.style.fontSize=base*k+'px';
+  pl.scrollLeft=pl.scrollTop=0}
 function renderChips(){
   const box=$('#pl .ch');if(!box)return;
   box.innerHTML=FX.chips.list.filter(([i,t])=>i!='none'||t).map(([i,t])=>`<i>${i!='none'&&P[i]?ic(i):''}${t?`<span>${esc(t)}</span>`:''}</i>`).join('');
