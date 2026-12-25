@@ -127,6 +127,8 @@ async function snapshot() {
         const cs = getComputedStyle(ch);
         if (cs.display === 'none' || cs.visibility === 'hidden') continue;
         const r = ch.getBoundingClientRect(), R = { x: r.left - pr.left, y: r.top - pr.top, w: r.width, h: r.height };
+        const blank = ch.hasAttribute('contenteditable') && !ch.textContent.trim();
+        if (blank && ch.classList.contains('pill')) continue;   // пустая плашка в видео не нужна
         const al = alpha * (el === pl ? 1 : parseFloat(cs.opacity));
         const fsd = parseDropShadow(cs.filter) || inh;
         const tag = ch.tagName;
@@ -158,7 +160,7 @@ async function snapshot() {
         if (bg[3] > 0.003 || bw > 0 || bsh.length || isCov) {
           scene.items.push({ t: 'box', g, isCov: ch.id === 'cov', R, alpha: al, bg: cs.backgroundColor, bgA: bg[3], r: radiusPx(cs, R.w, R.h), bw, bc: cs.borderTopColor, shadows: bsh, cover: isCov ? cvImg : null });
         }
-        if (!ch.firstChild) {                       // пустое поле: нарисуем подсказку из ::before
+        if (!ch.firstChild && !blank) {             // подсказки «Введите текст» в видео не рисуем
           const pc = getComputedStyle(ch, '::before').content;
           if (pc && pc !== 'none' && pc !== 'normal' && pc.length > 2) {
             const text = pc.slice(1, -1), pcs2 = getComputedStyle(ch, '::before'), fz = parseFloat(cs.fontSize);

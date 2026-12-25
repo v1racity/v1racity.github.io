@@ -442,3 +442,7 @@ html{-webkit-text-size-adjust:100%}
 .pl.shake>.vl{left:calc(30*var(--x));right:calc(30*var(--x));top:calc(408*var(--x));height:calc(24*var(--x));font-size:calc(17*var(--x));color:inherit}
 .shake .vl input,.shake .vl>svg{display:none}.shake .vl b:first-child{margin-right:auto;display:flex;gap:.4em;align-items:center;font-size:calc(11*var(--x))}
 .u5 .vl>b+svg{display:none}
+
+/* в режиме записи экрана подсказки и пустые плашки не видны */
+.rec [contenteditable]:empty::before{content:""}
+.rec .pl .pill:empty{visibility:hidden}
