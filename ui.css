@@ -50,6 +50,13 @@ label.chk input[type=checkbox]:checked::after{transform:translateX(18px)}
 .fxgrid img{width:56px;height:56px}
 [data-t=l] .fxgrid button{background:rgba(60,40,90,.55);color:#fff}
 
+/* вкладки тем эффектов */
+.fxtabs{display:flex;gap:6px;margin-top:8px}
+.fxtabs button{flex:1;display:flex;justify-content:center;padding:9px 0;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(255,255,255,.07);box-shadow:var(--rim);cursor:pointer;color:inherit}
+.fxtabs button.on{border-color:#fff;background:rgba(var(--accrgb),.6);color:#fff}
+.fxtabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+[data-t=l] .fxtabs button{background:rgba(60,40,90,.55);color:#fff}
+
 /* телефоны и планшеты: стекло без шейдера и без размытия, чтобы не тормозило */
 .lite .glass[data-lg]{background:linear-gradient(155deg,rgba(255,255,255,.17),rgba(255,255,255,.04) 45%,rgba(255,255,255,.09));border-color:rgba(255,255,255,.2)}
 [data-t=l].lite .glass[data-lg]{background:linear-gradient(155deg,rgba(255,255,255,.85),rgba(255,255,255,.45))}

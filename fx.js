@@ -117,10 +117,23 @@ function thumb(k){
   else c.drawImage(sprite(k,BGCOL[k][0],1),0,0,112,112);
   return cv.toDataURL()}
 function thumbStep(){const t0=performance.now();while(thumbQ.length&&performance.now()-t0<12){const[k,img]=thumbQ.shift();img.src=thumbs[k]||(thumbs[k]=thumb(k))}thumbT=thumbQ.length?setTimeout(thumbStep,16):0}
-let pickScroll=0;
+let pickScroll=0,fxTab='';
+/* вкладки тем: вместо названий — значки (помада-губы, бабочка, луна, пиксель-череп, снежинка) */
+const FXTABS=[
+  ['bimbo','Bimbo / slay','<path d="M2 12c4-1 5-6 8-6l2 2 2-2c3 0 4 5 8 6-4 5-7 6-10 6s-6-1-10-6zM2 12h20"/>'],
+  ['y2k','Y2K','<path d="M12 7C9 2 2 3 3 8s4 4 6 4c-4 1-5 8-1 8 3 0 4-3 4-5 0 2 1 5 4 5 4 0 3-7-1-8 2 0 5 1 6-4s-6-6-9-1zM12 7v10"/>'],
+  ['witch','Rich Witch','<path d="M15 3a9.5 9.5 0 1 0 6 14A8 8 0 0 1 15 3zM18 5l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>'],
+  ['digi','DIGICORE','<path d="M5 3h14v3h2v9h-4v6h-2v-3h-2v3h-2v-3H9v3H7v-6H3V6h2zM7 9v3h3V9zM14 9v3h3V9z"/>'],
+  ['base','Базовые','<path d="M12 2v20M3 7l18 10M3 17L21 7M9 4l3 2 3-2M9 20l3-2 3 2"/>']];
 function fxPicker(box,cur,pick){
   const d=document.createElement('div');d.className='fxgrid';thumbQ=[];
-  BGTYPES.forEach(([k,n])=>{const b=document.createElement('button'),img=new Image(),s=document.createElement('span');s.textContent=n;img.alt='';
+  const grp=k=>ART[k]?ART[k].g||'bimbo':'base';
+  if(!fxTab)fxTab=grp(cur);
+  const tabs=document.createElement('div');tabs.className='fxtabs';
+  FXTABS.forEach(([g,n,svg])=>{const b=document.createElement('button');b.innerHTML='<svg viewBox="0 0 24 24">'+svg+'</svg>';b.title=n;b.setAttribute('aria-label',n);
+    if(g==fxTab)b.className='on';b.onclick=()=>{fxTab=g;pickScroll=0;fxUI()};tabs.append(b)});
+  box.append(tabs);
+  BGTYPES.filter(([k])=>k=='none'||grp(k)==fxTab).forEach(([k,n])=>{const b=document.createElement('button'),img=new Image(),s=document.createElement('span');s.textContent=n;img.alt='';
     if(k==cur)b.className='on';b.onclick=()=>{pickScroll=d.scrollTop;pick(k)};b.append(img,s);d.append(b);
     if(thumbs[k])img.src=thumbs[k];else thumbQ.push([k,img])});
   box.append(d);d.scrollTop=pickScroll;if(thumbQ.length&&!thumbT)thumbT=setTimeout(thumbStep,30)}
