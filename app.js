@@ -265,6 +265,7 @@ $('#cvIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f&&
 function setCover(){const c=$('#cov');if(!c||!cvImg)return;c.style.backgroundImage=`url(${cvImg.src})`;c.innerHTML='';c.style.opacity=1;addShines();
   const t=document.createElement('canvas');t.width=t.height=1;const g=t.getContext('2d');g.drawImage(cvImg,0,0,1,1);const d=g.getImageData(0,0,1,1).data;
   $('#pl').style.setProperty('--tint',`rgba(${d[0]},${d[1]},${d[2]},.55)`)}
+let LINE=false,lastBg=0,lastScroll=0;addEventListener('scroll',()=>lastScroll=performance.now(),{capture:true,passive:true});
 let BUILTIN_BG=3,WC='#fff',WU='rgba(255,255,255,.34)';const BUILTIN_FONTS=4;
 let bgImg=null,galSel=-1;const gal=[{src:'bg/rich-witch.jpg'},{src:'bg/arcs.jpg'},{src:'bg/neon.jpg'}];
 const CF='filter' in CanvasRenderingContext2D.prototype;  // Safari/iOS не умеет ctx.filter: там размытие делаем сами
@@ -434,8 +435,7 @@ function analyse(now){
   const m=(a,b)=>{let s=0;for(let i=a;i<b;i++)s+=buf[i];return s/(b-a)/255};
   let q=0;for(let i=0;i<tbuf.length;i+=2){const v=(tbuf[i]-128)/128;q+=v*v}
   const lv=Math.min(1,Math.sqrt(q/(tbuf.length/2))*3.4);live+=(lv-live)*(lv>live?.6:.12);
-  const lo=m(2,7),hi=m(170,430),fl=Math.max(0,lo-avL),fh=Math.max(0,hi-avH);avL+=(lo-avL)*.1;avH+=(hi-avH)*.18;
-  if(fl>.06&&now-lastHit>120){onHit(Math.min(1,fl/.28));lastHit=now}else if(fh>.05&&now-lastHit>70){onHit(Math.min(1,fh/.2)*.3);lastHit=now}}
+  const I=beat(buf,now);if(I)onHit(I)}
 
 /* динамичная дорожка: реальная форма волны + «дыхание» от текущей громкости, ползунок на позиции */
 const rr=(p,x,y,w,h,r)=>p.roundRect?p.roundRect(x,y,w,h,r):p.rect(x,y,w,h);
@@ -446,15 +446,17 @@ function drawWave(t){
     const grow=sm(clamp((vis*1.7-.35-i/n*.55)*2.4,0,1)),dd=i+.5-head,
       boost=live*(.9*Math.exp(-dd*dd/14)+.45*(.5+.5*Math.sin(t/110+i*1.9))),
       hh=Math.max(2*d,Math.min(1,src[i]*(1+boost))*H*grow),x=i*step+(step-bw)/2;
-    rr(i+.5<=head?pp:pu,x,(H-hh)/2,bw,hh,bw/2)}
+    if(!LINE)rr(i+.5<=head?pp:pu,x,(H-hh)/2,bw,hh,bw/2)}
+  if(LINE){const th=4*d;rr(pu,0,(H-th)/2,W,th,th/2);rr(pp,0,(H-th)/2,W*prog*sm(vis),th,th/2)}
   g.fillStyle=WU;g.fill(pu);g.fillStyle=WC;g.fill(pp);
   knob.style.left=(prog*100)+'%'}
 
 function loop(t){
+  if(document.hidden)return requestAnimationFrame(loop);
   const editing=!$('#edit').hidden,lite=LITE&&editing;
   if(lite&&t-tp<30)return requestAnimationFrame(loop);          // в лёгком режиме 30 кадров в секунду
   const dt=Math.min(.034,(t-tp)/1000||.016);tp=t;stepParts();if(lite)stepParts();
-  if(!lite||!bgL)paintPage(t);
+  if(!bgL||(!lite&&t-lastBg>32&&t-lastScroll>160)){lastBg=t;paintPage(t)}
   const hidden=lite&&pvMin&&!$('#edit').classList.contains('rec');
   if(editing){
     const a=A0(),b=B0(),cur=au.currentTime,playing=!au.paused&&!!au.src;

@@ -3,11 +3,18 @@
  * Одни и те же функции используются в редакторе (app.js) и в рендере MP4 (render.js).
  */
 const FXDEF={
+  chk:{c:'#a30f22'},
   ins:{on:false,island:true,title:'',sub:'',left:'',right:'',big:'',color:'#e0156b'},
   chips:{list:[['wave','Lossless']]},
   sway:{on:true,tilt:7,roll:2,shift:1.2,period:7,bg:1},
   ol:{on:false,style:'soft',color:'#000000',width:1},
   bg:{type:'snow',c1:'#ffffff',c2:'#ffffff',amount:1,size:1,speed:1}};
+/* удары: всплеск относительно самой песни, поэтому реагирует и на бас, и на тихие части */
+function beatDet(){let prev=null,avg=0,dev=0,peak=.02,last=-999;return(b,ms)=>{let lo=0,mi=0;
+  if(prev){for(let i=1;i<10;i++)lo+=Math.max(0,b[i]-prev[i]);for(let i=10;i<200;i++)mi+=Math.max(0,b[i]-prev[i])}prev=b.slice(0,200);
+  const f=lo/2295+.6*mi/48450,on=f>avg+1.3*dev+.008&&ms-last>110;peak=Math.max(f,peak*.996);dev+=(Math.abs(f-avg)-dev)*.05;avg+=(f-avg)*.05;
+  if(!on)return 0;last=ms;return Math.min(1,.3+.7*f/peak)}}
+const beat=beatDet();
 const fxClone=o=>JSON.parse(JSON.stringify(o));
 let FX=fxClone(FXDEF);
 
@@ -80,7 +87,7 @@ function drawBgObjects(c,w,h,tms){
 
 /* ───────── обводка текста ───────── */
 function applyOutline(){
-  const p=document.getElementById('pl');if(!p)return;const o=FX.ol;p.classList.toggle('ol',o.on);
+  const p=document.getElementById('pl');if(!p)return;const o=FX.ol;p.style.setProperty('--chk',FX.chk.c);p.classList.toggle('ol',o.on);
   const k={soft:[.55,1.6,.75],line:[.75,0,.9],glow:[.3,3.2,.95]}[o.style],n=parseInt(o.color.slice(1),16),rgb=`${n>>16},${n>>8&255},${n&255}`;
   p.style.setProperty('--olw',`calc(var(--u) * ${(k[0]*o.width).toFixed(3)})`);
   p.style.setProperty('--olg',`calc(var(--u) * ${(k[1]*o.width).toFixed(3)})`);
@@ -114,6 +121,7 @@ function fxUI(){
   fxSlider(sw,S,'bg','Качание фона',0,2.5,.1,v=>v?fx1(v):'выкл');
   const rs=document.createElement('button');rs.className='btn';rs.style.marginTop='14px';rs.textContent='Как по умолчанию';rs.onclick=()=>{FX.sway=fxClone(FXDEF.sway);fxUI()};sw.append(rs);
   const O=FX.ol;
+  fxColor(ol,FX.chk,'c','Цвет галочки',applyOutline);
   fxCheck(ol,O,'on','Обводка текста',applyOutline);
   fxChips(ol,[['soft','Мягкая'],['line','Контур'],['glow','Ореол']],O.style,k=>{O.style=k;O.on=true;fxUI()});
   fxColor(ol,O,'color','Цвет обводки',applyOutline);

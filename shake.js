@@ -28,14 +28,6 @@ function insUI(){
 const setFmt0=setFmt;setFmt=function(){setFmt0();insUI()};
 const fxUI1=fxUI;fxUI=function(){fxUI1();insUI()};
 const build2=build;build=function(){build2();if(tpl!=4)return;
-  pl.classList.add('shake');const ab=$('#pl .ab');ab.innerHTML=`<b class="hrt">${ic('heart')}</b><b>${ic('plus')}</b><b class="pill">Текст · Клип</b>`;
+  pl.classList.add('shake');const ab=$('#pl .ab');ab.innerHTML=`<b class="hrt">${ic('heart')}</b><b>${ic('plus')}</b><b class="pill" contenteditable data-k="pill"></b>`;
   $('#pl .al small').textContent='сейчас играет';
-  $('#pl .top').insertAdjacentHTML('beforeend','<div class="covw"></div>');
-  const v=$$('#pl .vl b');v[0].innerHTML=ic('airpods')+'<span contenteditable data-k="dev">AirPods Pro</span>';v[1].innerHTML=ic('send')};
-const covw=()=>{const e=$('#pl .covw');if(e)e.textContent=$('#pl .t').textContent};
-document.addEventListener('input',e=>{if(e.target.matches('#pl .t'))covw()});
-const openEd2=openEd;openEd=function(t){openEd2(t);if(t!=4)return;
-  Object.entries({album:'INSTASAMKA · SHAKE',title:'SHAKE',artist:'INSTASAMKA'}).forEach(([k,v])=>$(`#pl [data-k=${k}]`).textContent=v);covw();
-  FX.chips.list=[['none','HI-RES'],['none','LOSSLESS']];FX.bg.type='shake';
-  Object.assign(FX.ins,{on:true,island:true,title:'INSTASAMKA',sub:'SHAKE',left:'INSTASAMKA',right:'PROD. BY REALMONEYKEN',big:'SHAKE'});
-  fmt='9/16';$('#psz').value=93;$('#psz').oninput();setFmt();fxUI()};
+  const v=$$('#pl .vl b');v[0].innerHTML=ic('airpods')+'<span contenteditable data-k="dev"></span>';v[1].innerHTML=ic('send')};

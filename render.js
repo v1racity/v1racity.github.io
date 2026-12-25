@@ -269,6 +269,7 @@ function makeSim(o) {
   };
   const mom = o.moments.map((m) => ({ ...m })).sort((x, y) => x.t - y.t);
   const dt = 1 / SIM_HZ;
+  st.beat = beatDet();
   st.step = (k) => {                       // k-й шаг симуляции
     const ts = k * dt; st.t = ts; st.tms = ts * 1000;
     const cur = o.a + ts * o.rate; st.cur = cur;
@@ -277,10 +278,7 @@ function makeSim(o) {
     const lv0 = spec.run(o.audio.mono, Math.floor(ts * SR)), b = spec.bytes;
     const m = (x, y) => { let s = 0; for (let i = x; i < y; i++) s += b[i]; return s / (y - x) / 255 };
     const lv = Math.min(1, lv0 * 3.4); st.live += (lv - st.live) * (lv > st.live ? .6 : .12);
-    const lo = m(2, 7), hi = m(170, 430), fl = Math.max(0, lo - st.avL), fh = Math.max(0, hi - st.avH);
-    st.avL += (lo - st.avL) * .1; st.avH += (hi - st.avH) * .18;
-    if (fl > .06 && st.tms - st.lastHit > 120) { onHit(Math.min(1, fl / .28), true); st.lastHit = st.tms }
-    else if (fh > .05 && st.tms - st.lastHit > 70) { onHit(Math.min(1, fh / .2) * .3, true); st.lastHit = st.tms }
+    const I = st.beat(b, st.tms); if (I) onHit(I, true);
     // моменты со своей силой и вспышкой
     if (cur > st.prevT && cur - st.prevT < .5) for (const mm of mom) if (mm.t > st.prevT && mm.t <= cur) { if (mm.p > 0) onHit(mm.p, false); st.flash = Math.max(st.flash, mm.f); if (mm.p > 0) st.kick = 1; if (mm.cs || mm.ps) st.shine = { t: ts, cs: mm.cs || 0, ps: mm.ps || 0 } }
     st.prevT = cur;
@@ -401,8 +399,9 @@ function drawWaveX(c, R, f) {
     const grow = sm(cl((f.vis * 1.7 - .35 - i / n * .55) * 2.4, 0, 1)), dd = i + .5 - head,
       boost = f.live * (.9 * Math.exp(-dd * dd / 14) + .45 * (.5 + .5 * Math.sin(f.tms / 110 + i * 1.9))),
       hh = Math.max(2, Math.min(1, src[i] * (1 + boost)) * R.h * grow), x = R.x + i * step + (step - bw) / 2;
-    (i + .5 <= head ? pp : pu).addPath(rrPath(x, R.y + (R.h - hh) / 2, bw, hh, bw / 2));
+    if (!LINE) (i + .5 <= head ? pp : pu).addPath(rrPath(x, R.y + (R.h - hh) / 2, bw, hh, bw / 2));
   }
+  if (LINE) { const th = R.h * .11; pu.addPath(rrPath(R.x, R.y + (R.h - th) / 2, R.w, th, th / 2)); pp.addPath(rrPath(R.x, R.y + (R.h - th) / 2, Math.max(.1, R.w * f.prog), th, th / 2)) }
   c.fillStyle = WU; c.fill(pu); c.fillStyle = WC; c.fill(pp);
 }
 function drawItems(c, sc, f, baseAlpha) {
