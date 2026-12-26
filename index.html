@@ -48,7 +48,7 @@
     <div class="nav" id="ptabs"><button><span data-i="music"></span>Песня</button><button><span data-i="bolt"></span>Моменты</button><button><span data-i="wave"></span>Движение</button><button><span data-i="layout"></span>Формат</button><button><span data-i="drop"></span>Стекло</button><button><span data-i="image"></span>Фон</button><button><span data-i="type"></span>Шрифт</button></div>
 
     <div class="pane on"><h4>Трек</h4><label class="btn" style="width:100%;justify-content:center" for="song"><span data-i="music"></span>Загрузить песню</label><input id="song" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.weba,.webm,.mp4,.m4b,.aif,.aiff,.amr,.3gp"><p class="dim hint hint-mob">Файл не выбирается? Откройте сайт в Safari или Chrome: во встроенном браузере Telegram, TikTok и Instagram загрузка файлов может не работать.</p>
-      <h4>Отрывок, секунды</h4><div class="row"><input id="st" type="text" value="0"><input id="en" type="text" value="30"></div>
+      <h4>Отрывок, минуты:секунды</h4><div class="row clip"><label>Начало<input id="st" type="text" inputmode="decimal" autocomplete="off" value="0:00"></label><label>Конец<input id="en" type="text" inputmode="decimal" autocomplete="off" value="0:30"></label></div><small class="hint">Например 1:05. На телефоне можно без двоеточия: 105</small>
       <label>Скорость<b id="spv">1.00x</b></label><input id="sp" type="range" min=".7" max="1.3" step=".01" value="1">
       <label>Сила тряски от бита<b id="v12">1.0</b></label><input type="range" id="shk" min="0" max="2" step=".1" value="1">
       <h4>Интро и аутро</h4>

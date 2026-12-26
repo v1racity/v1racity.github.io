@@ -21,7 +21,7 @@ function collect(name){
   const val={};SLIDERS.forEach(k=>val[k]=$('#'+k).value);
   const txt={};$$('[data-k]').forEach(e=>txt[e.dataset.k]=e.textContent);
   const user=gal.filter(g=>g.blob);
-  return{name,ts:Date.now(),tpl,fmt,pos,val,txt,loop:loopOn,volume:volLevel,start:$('#st').value,end:$('#en').value,bgc:$('#bgc').value,
+  return{name,ts:Date.now(),tpl,fmt,pos,val,txt,loop:loopOn,volume:volLevel,start:A0(),end:B0(),bgc:$('#bgc').value,
     moments:moments.map(m=>({...m})),glass:{...G},fx:fxClone(FX),
     bgSel:galSel,bgn:BUILTIN_BG,bgFiles:user.map(g=>g.blob),
     song:songFile,cover:coverFile,font:FONTS[fi].blob?{name:FONTS[fi].name,blob:FONTS[fi].blob}:null,fontIndex:fi}}
