@@ -81,7 +81,7 @@ function seg(el,cb){const b=[...el.querySelectorAll('button')];el.style.setPrope
 async function api(p,o){const r=await fetch(API+p,o);return r.json()}
 const post=(p,b)=>api(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const auth=(c,k)=>'code='+encodeURIComponent(c||'')+'&key='+encodeURIComponent(k||'');
+const get=(p,c,k)=>api(p+'?code='+encodeURIComponent(c||''),{headers:{'x-key':k||''}});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let waitTimer=0;
 const STEPS=['Заявка отправлена','Проверка владельцем','Создание учётной записи'];
@@ -97,7 +97,7 @@ async function submitApp(){
 function wait(code){
   clearInterval(waitTimer);$('#f').hidden=true;$('#w').hidden=false;$('#nw').hidden=true;$('#wn').hidden=true;
   $('#cd').textContent='№'+code;$('#wt').textContent='Заявка отправлена. Ждём решения владельца, страница обновится сама.';steps(1);go('apply');
-  const poll=async()=>{try{const d=await api('/status?'+auth(code,localStorage.ng_key));
+  const poll=async()=>{try{const d=await get('/status',code,localStorage.ng_key);
     if(d.status=='approved'){clearInterval(waitTimer);makeAccount(code,d)}
     else if(d.status=='rejected'||d.status=='banned'){clearInterval(waitTimer);denied(d)}
     else if(d.last){$('#wn').hidden=false;$('#wn').textContent='Сообщение от владельца: '+d.last}}catch{}};
@@ -121,7 +121,7 @@ function logout(msg){
   go('apply');toast(typeof msg=='string'?msg:'Вы вышли из аккаунта')}
 async function reenter(){
   const c=localStorage.ng_last,k=localStorage.ng_lkey||'';if(!c)return;
-  try{const d=await api('/status?'+auth(c,k));
+  try{const d=await get('/status',c,k);
     if(d.status=='approved'){localStorage.ng_ok=c;localStorage.ng_key=k;saveAcc(c,d);go('home');toast('С возвращением!');return}
     $('#er').textContent=d.status=='banned'?'Доступ закрыт владельцем.':d.status=='rejected'?'Эта заявка отклонена. Отправьте новую.':d.status=='pending'?'Заявка ещё на рассмотрении.':'Эта заявка больше не действует. Отправьте новую.';
     if(d.status!='pending'){localStorage.removeItem('ng_last');renderAgain()}
@@ -132,8 +132,8 @@ const acc=()=>{try{return JSON.parse(localStorage.lm_acc||'{}')}catch{return{}}}
 function setBadge(n){const u=Math.max(0,n-(+localStorage.lm_seen||0)),b=$('#badge');b.hidden=!u;b.textContent=u>9?'9+':u}
 async function homePoll(){
   const c=localStorage.ng_ok;if(!c||$('#home').hidden)return;
-  try{const d=await api('/status?'+auth(c,localStorage.ng_key));
-    if(d.status=='banned'||d.status=='rejected'){logout(d.status=='banned'?'Доступ закрыт владельцем':'Доступ отозван');localStorage.removeItem('ng_last');renderAgain();return}
+  try{const d=await get('/status',c,localStorage.ng_key);
+    if((d.status&&d.status!='approved')||d.error=='not found'){logout(d.status=='banned'?'Доступ закрыт владельцем':'Доступ отозван');localStorage.removeItem('ng_last');renderAgain();return}
     if(d.status=='approved'){if(!localStorage.lm_acc)saveAcc(c,d);if(!$('#inbox').hidden)loadThread();else setBadge(d.n||0)}}catch{}}
 setInterval(homePoll,12000);
 function openInbox(){closeUI();const e=$('#inbox'),a=acc();e.hidden=false;mountLG(e);
@@ -153,7 +153,7 @@ async function deleteAcc(){
 addEventListener('keydown',e=>{if(e.key=='Escape'){closeUI();closeInbox()}});
 addEventListener('pointerdown',e=>{if(!e.target.closest('.uiset,.sb,.dock,.ov,.clrbtn')){closeUI();closeInbox()}});
 async function loadThread(){
-  try{const d=await api('/thread?'+auth(localStorage.ng_ok,localStorage.ng_key)),m=d.msgs||[],t=$('#thr');
+  try{const d=await get('/thread',localStorage.ng_ok,localStorage.ng_key),m=d.msgs||[],t=$('#thr');
     t.innerHTML=m.length?m.map(x=>`<div class="m ${x.from=='user'?'me':''}">${esc(x.text)}<small>${x.from=='user'?'Вы':'Студия'} · ${new Date(x.ts).toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small></div>`).join(''):'<div class="empty2 dim">Сообщений пока нет. Напишите владельцу, если нужна помощь.</div>';
     localStorage.lm_seen=m.length;setBadge(m.length);t.scrollTop=t.scrollHeight}catch{}}
 async function sendFb(){
