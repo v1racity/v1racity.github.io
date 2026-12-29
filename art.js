@@ -922,6 +922,46 @@ add('joy','Джойстики','#232a3d','#ff2850',(c,a,b,v,f)=>{
   const tx=50+sin(f*TAU)*14;line(c,P(`M50 66L${tx} 28`),chrome(c,SV,24,66,30),9);const k=circ(tx,24,19);glow(c,k,b,15);jelly(c,k,v%2?'#17c8f0':b,tx-7,17,30);gloss(c,tx-7,16,7,4,-.6);
   metal(c,box(10,62,80,32,10),a,'#2adfff',62,94);fill(c,oval(50,66,15,5),'#05070d');for(const[x,col]of[[24,b],[76,'#35dcff']]){jelly(c,circ(x,78,7),col,x-2,76,11);spark(c,x,76,4)}},fm(.3,.6,.3),{...D,frames:8});
 
+/* ───── ДРУГИЕ · Shake: чёрный, малиновый, серебро ───── */
+const O={g:'other'},mv=(t,i,k)=>({x:sway(t,k,.6,.25),y:sway(t,k,.9,.12),r:sway(t,k,.8,.22)});
+const ad=(k,n,draw,o)=>add(k,n,'#e0156b','#ffd6e8',draw,mv,{...O,...o});
+const ring=(c,x,y,rx,ry,n,r,col)=>{for(let i=0;i<n;i++){const t=i/n*TAU;stone(c,x+cos(t)*rx,y+sin(t)*ry,r,col)}};
+ad('sk_hoop','Серьги-кольца',(c,a,b)=>{line(c,oval(50,56,29,38),chrome(c,'#c8ccd8'),8);ring(c,50,56,29,38,26,3.5,'#ffffff');
+  jelly(c,circ(50,17,9),a,47,14,14);stone(c,50,17,4,b);spark(c,23,70,14);spark(c,76,36,8)},{sec:'Shake'});
+ad('sk_eye','Стрелки',(c,a,b)=>{const e=P('M10 54Q42 24 76 48Q48 74 10 54Z');fill(c,P('M8 52Q30 8 96 18Q76 30 76 48Q42 24 8 52Z'),lin(c,20,20,90,40,[[0,shade(a,.4,.9)],[1,a]]));
+  fill(c,e,'#fff4f6');clip(c,e,()=>{fill(c,circ(45,48,15),rad(c,42,45,1,16,[[0,'#c98a5a'],[.7,'#5a2b1c'],[1,'#1a0808']]));fill(c,circ(45,48,7),'#0b0405');fill(c,circ(40,43,3.5),'#fff')});
+  curve(c,[[10,54],[30,30],[60,30],[94,22]],'#14060c',4.5);curve(c,[[10,54],[32,70],[58,70],[76,48]],'#3a1020',2);
+  for(let i=0;i<9;i++){const x=16+i*7.5,y=47-sin(i/8*PI)*11;curve(c,[[x,y],[x,y-7],[x+3,y-12],[x+8,y-15]],shade(a,-.45),1.8)}
+  [[20,72],[34,77],[50,78],[64,73]].forEach(([x,y],i)=>stone(c,x,y,i%2?2.4:3.2,b));spark(c,86,44,8)});
+ad('sk_heel','Шпильки',(c,a,b)=>{const s=P('M8 80Q20 70 34 62Q52 50 64 22Q76 16 88 30Q92 46 82 56L60 70Q40 88 14 88Q4 86 8 80Z');
+  fill(c,poly([[78,54],[88,52],[82,94],[78,94]]),chrome(c,'#c8ccd8',50,95));jelly(c,s,a,60,42,56);edge(c,s,shade(a,-.6),2);
+  curve(c,[[66,24],[62,44],[78,50],[87,38]],shade(a,-.7),5);curve(c,[[62,24],[46,4],[86,0],[86,28]],'#1a0a12',3.5);
+  stones(c,[[66,23],[72,20],[79,21],[85,27]],2.6,b);gloss(c,34,70,14,3.5,-.6);spark(c,16,78,9)});
+ad('sk_gloss','Блески',(c,a,b)=>{c.save();c.translate(50,50);c.rotate(.35);c.translate(-50,-50);
+  const t=box(35,40,30,54,9);fill(c,t,'rgba(255,255,255,.3)');clip(c,t,()=>jelly(c,box(35,52,30,44),a,44,64,40));edge(c,t,'#fff',1.8);
+  fill(c,box(38,28,24,13,3),gold(c,28,42));fill(c,box(36,4,28,25,8),chrome(c,'#2a1820',4,29,36));
+  txt(c,'SHAKE',50,70,8,'#fff');gloss(c,41,66,2.5,22);stone(c,50,16,5,b);c.restore();spark(c,22,30,9)});
+ad('sk_gem','Бриллианты',(c,a,b)=>{const top=[[24,20],[76,20],[94,42],[6,42]],d=poly([...top.slice(0,3),[50,92],top[3]]);glow(c,d,a,12);
+  const x=[6,28,50,72,94];for(let i=0;i<4;i++)fill(c,poly([[x[i],42],[x[i+1],42],[50,92]]),shade(a,[.55,.1,.35,-.3][i]));
+  const u=[24,50,76];fill(c,poly(top),shade(a,.6));[[6,42,24,20,28,42],[24,20,50,20,39,42],[50,20,76,20,61,42],[76,20,94,42,72,42]].forEach((p,i)=>fill(c,poly([[p[0],p[1]],[p[2],p[3]],[p[4],p[5]]]),shade(a,[.2,.8,.4,.05][i])));
+  edge(c,d,'#fff',1.4);gloss(c,36,29,10,4,-.3);spark(c,28,26,12);spark(c,66,58,7)});
+ad('sk_polish','Лаки',(c,a,b)=>{const g=box(22,46,56,48,16);fill(c,g,'rgba(255,255,255,.3)');clip(c,g,()=>jelly(c,box(24,54,52,38,12),a,38,62,44));edge(c,g,'#fff',2);
+  fill(c,box(38,36,24,11,3),chrome(c,'#c8ccd8',36,47));fill(c,box(37,4,26,33,7),chrome(c,'#2a1820',4,37,36));
+  fill(c,box(33,63,34,16,8),'#fff4f8');txt(c,'♡ 05',50,71,9,shade(a,-.3));gloss(c,30,68,3,16);spark(c,74,48,10);stone(c,50,42,3,b)});
+ad('sk_powder','Пудреницы',(c,a,b)=>{jelly(c,circ(50,28,25),a,40,16,34);fill(c,circ(50,28,19),lin(c,30,10,70,46,[[0,'#fff'],[.45,'#b8c4e0'],[.55,'#eef2ff'],[1,'#8f9ac0']]));
+  jelly(c,oval(50,72,34,23),a,36,62,44);fill(c,oval(50,70,25,15),rad(c,45,66,2,28,[[0,'#ffe0cc'],[1,'#d99a80']]));
+  c.save();c.globalAlpha=.6;txt(c,'♡',50,70,17,'#fff');c.restore();fill(c,box(41,48,18,8,3),gold(c,48,56));ring(c,50,28,22,22,20,2.2,b);gloss(c,40,20,9,3,-.8);spark(c,82,58,9)});
+ad('sk_lock','Замочки',(c,a,b)=>{curve(c,[[32,46],[28,-2],[72,-2],[68,46]],chrome(c,'#c8ccd8',8,46),9);const h=heartP(50,58,39);jelly(c,h,a,36,44,56);edge(c,h,shade(a,-.6),2.4);
+  line(c,heartP(50,59,31),gold(c,28,90),2);fill(c,circ(50,56,7),'#24040f');fill(c,poly([[47,58],[53,58],[56,76],[44,76]]),'#24040f');
+  stones(c,[[30,44],[24,54],[70,44],[76,54]],2.8,b);gloss(c,33,42,9,5,-.6);spark(c,78,30,10)});
+ad('sk_ring','Кольца',(c,a,b)=>{line(c,oval(50,66,28,27),gold(c,38,95),10);line(c,oval(50,66,23,22),'rgba(120,60,10,.7)',1.2);
+  const h=heartP(50,28,21);glow(c,h,a,10);jelly(c,h,a,42,20,30);line(c,heartP(50,28,11),shade(a,.6,.8),1.4);
+  ring(c,50,29,24,22,18,3,'#ffffff');stones(c,[[28,52],[72,52]],3,b);gloss(c,41,20,6,3,-.6);spark(c,80,16,11)});
+ad('sk_bag','Сумочки',(c,a,b)=>{for(let i=0;i<13;i++){const t=PI+i/12*PI;pearl(c,50+cos(t)*26,44+sin(t)*34,4)}
+  const s=P('M14 42H86L94 84Q95 92 86 92H14Q5 92 6 84Z');jelly(c,s,a,36,52,62);
+  clip(c,s,()=>{for(let i=-6;i<12;i++){line(c,P(`M${i*14} 40l56 56`),'rgba(70,0,30,.45)',1);line(c,P(`M${i*14+56} 40l-56 56`),'rgba(255,255,255,.3)',1)}});
+  const f=P('M14 42H86L84 56Q50 76 16 56Z');jelly(c,f,a,38,46,48);edge(c,f,shade(a,-.55),1.8);fill(c,circ(50,64,9),gold(c,55,73));stone(c,50,64,5,b);spark(c,18,48,9)});
+
 function shade1(hex,k){const n=parseInt(hex.slice(1),16);return'#'+[n>>16,n>>8&255,n&255].map(v=>Math.round(k<0?v*(1+k):v+(255-v)*k).toString(16).padStart(2,'0')).join('')}
 return A})();
 

@@ -248,7 +248,7 @@ function openEd(t){
   tpl=t;curProj=null;moments=[];setG({});pos=0;FX=fxClone(FXDEF);shines=[];swayT=0;
   au.pause();gal.length=BUILTIN_BG;
   build();go('edit');edSeg(0);$$('#ptabs button')[0].click();
-  $('#bbl').value=0;$('#bdm').value=12;pickBg(1);
+  $('#bbl').value=0;$('#bdm').value=12;pickBg(0);
   if(au.src){$('#pl').classList.add('has');seekTo(A0())}
   $$('#edit input[type=range]').forEach(fillR);upBg();upIO();setFmt();drawMoments();fxUI();
 }
@@ -280,8 +280,8 @@ function setCover(){const c=$('#cov');if(!c||!cvImg)return;c.style.backgroundIma
   const t=document.createElement('canvas');t.width=t.height=1;const g=t.getContext('2d');g.drawImage(cvImg,0,0,1,1);const d=g.getImageData(0,0,1,1).data;
   $('#pl').style.setProperty('--tint',`rgba(${d[0]},${d[1]},${d[2]},.55)`)}
 let LINE=false,lastBg=0,lastScroll=0;addEventListener('scroll',()=>lastScroll=performance.now(),{capture:true,passive:true});
-let BUILTIN_BG=10,WC='#fff',WU='rgba(255,255,255,.34)';const BUILTIN_FONTS=4;
-let bgImg=null,galSel=-1;const gal=['rich-witch','arcs','neon','t4','t5','t6','t7','t8','t9','t10'].map(n=>({src:`bg/${n}.jpg`}));
+let BUILTIN_BG=18,WC='#fff',WU='rgba(255,255,255,.34)';const BUILTIN_FONTS=4;
+let bgImg=null,galSel=-1;const gal=['liquid','t4','t5','t6','t7','t8','t9','t10',...Array.from({length:10},(_,i)=>'c'+i)].map(n=>({src:`bg/${n}.jpg`}));
 const CF='filter' in CanvasRenderingContext2D.prototype;  // Safari/iOS не умеет ctx.filter: там размытие делаем сами
 function softBlur(x,pic,dx,dy,dw,dh,r,w,h){
   let src=document.createElement('canvas');src.width=w;src.height=h;src.getContext('2d').drawImage(pic,dx,dy,dw,dh);let cw=w,ch=h;const f=Math.max(1,r/1.4);
@@ -298,6 +298,8 @@ function rebuildBg(){
   else if(CF){x.filter=`blur(${r}px) saturate(1.3)`;x.drawImage(pic,dx,dy,dw,dh);x.filter='none'}
   else softBlur(x,pic,dx,dy,dw,dh,r,w,h);
   x.fillStyle=`rgba(0,0,0,${bdm/100})`;x.fillRect(0,0,w,h)}   // затемнение
+/* номера фонов из старых проектов: три убранных фона заменяются фоном по умолчанию */
+const oldBg=(i,n=3)=>i<0?i:i>=n?i-n+BUILTIN_BG:i<3?0:i-2;
 function drawGal(){$('#gal').innerHTML=`<button class="${galSel==-1?'on':''}" onclick="pickBg(-1)">Нет</button><button class="${galSel==-2?'on':''}" onclick="pickBg(-2)">Обложка</button>`+gal.map((g,i)=>`<button class="${galSel==i?'on':''}" style="background-image:url(${g.src})" onclick="pickBg(${i})"></button>`).join('')}
 function pickBg(i){galSel=i;if(i<0){bgImg=null;rebuildBg();return drawGal()}const im=new Image();im.onload=()=>{bgImg=im;rebuildBg();drawGal()};im.src=gal[i].src}
 $('#bgIn').onchange=e=>{[...e.target.files].forEach(f=>gal.push({src:URL.createObjectURL(f),blob:f}));pickBg(gal.length-1);e.target.value=''};

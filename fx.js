@@ -124,6 +124,7 @@ const FXTABS=[
   ['y2k','Y2K','<path d="M12 7C9 2 2 3 3 8s4 4 6 4c-4 1-5 8-1 8 3 0 4-3 4-5 0 2 1 5 4 5 4 0 3-7-1-8 2 0 5 1 6-4s-6-6-9-1zM12 7v10"/>'],
   ['witch','Rich Witch','<path d="M15 3a9.5 9.5 0 1 0 6 14A8 8 0 0 1 15 3zM18 5l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>'],
   ['digi','DIGICORE','<path d="M5 3h14v3h2v9h-4v6h-2v-3h-2v3h-2v-3H9v3H7v-6H3V6h2zM7 9v3h3V9zM14 9v3h3V9z"/>'],
+  ['other','Другие','<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'],
   ['base','Базовые','<path d="M12 2v20M3 7l18 10M3 17L21 7M9 4l3 2 3-2M9 20l3-2 3 2"/>']];
 function fxPicker(box,cur,pick){
   const d=document.createElement('div');d.className='fxgrid';thumbQ=[];
@@ -133,7 +134,8 @@ function fxPicker(box,cur,pick){
   FXTABS.forEach(([g,n,svg])=>{const b=document.createElement('button');b.innerHTML='<svg viewBox="0 0 24 24">'+svg+'</svg>';b.title=n;b.setAttribute('aria-label',n);
     if(g==fxTab)b.className='on';b.onclick=()=>{fxTab=g;pickScroll=0;fxUI()};tabs.append(b)});
   box.append(tabs);
-  BGTYPES.filter(([k])=>k=='none'||grp(k)==fxTab).forEach(([k,n])=>{const b=document.createElement('button'),img=new Image(),s=document.createElement('span');s.textContent=n;img.alt='';
+  BGTYPES.filter(([k])=>k=='none'||grp(k)==fxTab).forEach(([k,n])=>{const o=ART[k];if(o&&o.sec){const h=document.createElement('div');h.className='fxsep';h.textContent=o.sec;d.append(h)}
+    const b=document.createElement('button'),img=new Image(),s=document.createElement('span');s.textContent=n;img.alt='';
     if(k==cur)b.className='on';b.onclick=()=>{pickScroll=d.scrollTop;pick(k)};b.append(img,s);d.append(b);
     if(thumbs[k])img.src=thumbs[k];else thumbQ.push([k,img])});
   box.append(d);d.scrollTop=pickScroll;if(thumbQ.length&&!thumbT)thumbT=setTimeout(thumbStep,30)}

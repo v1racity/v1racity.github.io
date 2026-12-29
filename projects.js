@@ -23,7 +23,7 @@ function collect(name){
   const user=gal.filter(g=>g.blob);
   return{name,ts:Date.now(),tpl,fmt,pos,val,txt,loop:loopOn,volume:volLevel,start:A0(),end:B0(),bgc:$('#bgc').value,
     moments:moments.map(m=>({...m})),glass:{...G},fx:fxClone(FX),
-    bgSel:galSel,bgn:BUILTIN_BG,bgFiles:user.map(g=>g.blob),
+    bgSel:galSel,gv:2,bgn:BUILTIN_BG,bgFiles:user.map(g=>g.blob),
     song:songFile,cover:coverFile,font:FONTS[fi].blob?{name:FONTS[fi].name,blob:FONTS[fi].blob}:null,fontIndex:fi}}
 function saveProj(){
   const d=$('#nm'),i=$('#nmi');
@@ -62,13 +62,13 @@ async function openProj(id){
   if(o.glass)setG(o.glass);
   if(o.fx)for(const k in FX)Object.assign(FX[k],o.fx[k]);else FX.sway.on=false;
   if(p.old){$('#bgc').value=o.bg;moments=normMoments(o.moments);if(o.intro!=null){$('#intro').value=o.intro;$('#outro').value=o.outro}
-    if(o.bgs!=null){$('#bbl').value=o.bl;$('#bdm').value=o.dm;pickBg(o.bgs)}}
+    if(o.bgs!=null){$('#bbl').value=o.bl;$('#bdm').value=o.dm;pickBg(oldBg(o.bgs))}}
   else{
     SLIDERS.forEach(k=>{if(p.val[k]!=null)$('#'+k).value=p.val[k]});
     $('#bgc').value=p.bgc;moments=normMoments(p.moments);
     loopOn=p.loop;$('#loopc').checked=loopOn;$('#brep').classList.toggle('on',loopOn);
     volLevel=p.volume;vol&&(vol.gain.value=volLevel);$('#vlr').value=volLevel;
-    p.bgFiles.forEach(f=>gal.push({src:URL.createObjectURL(f),blob:f}));pickBg(p.bgSel>=(p.bgn||3)?p.bgSel+BUILTIN_BG-(p.bgn||3):p.bgSel);
+    p.bgFiles.forEach(f=>gal.push({src:URL.createObjectURL(f),blob:f}));pickBg(p.gv==2?p.bgSel:oldBg(p.bgSel,p.bgn||3));
     if(p.cover)await setCoverFile(p.cover);
     if(p.font){const i=await addFont(p.font.blob,p.font.name);if(i>=0)await pickF(i)}else await pickF(p.fontIndex<BUILTIN_FONTS?p.fontIndex:0);
     if(p.song)await loadSong(p.song,{start:p.start,end:p.end});
