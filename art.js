@@ -923,8 +923,8 @@ add('joy','Джойстики','#232a3d','#ff2850',(c,a,b,v,f)=>{
   metal(c,box(10,62,80,32,10),a,'#2adfff',62,94);fill(c,oval(50,66,15,5),'#05070d');for(const[x,col]of[[24,b],[76,'#35dcff']]){jelly(c,circ(x,78,7),col,x-2,76,11);spark(c,x,76,4)}},fm(.3,.6,.3),{...D,frames:8});
 
 /* ───── ДРУГИЕ · Shake: чёрный, малиновый, серебро ───── */
-const O={g:'other'},mv=(t,i,k)=>({x:sway(t,k,.6,.25),y:sway(t,k,.9,.12),r:sway(t,k,.8,.22)});
-const ad=(k,n,draw,o)=>add(k,n,'#e0156b','#ffd6e8',draw,mv,{...O,...o});
+const O={g:'other'},mv=(t,i,k)=>{const s=1+sway(t,k,1.4,.07);return{x:sway(t,k,.6,.25),y:sway(t,k,.9,.14),r:sway(t,k,.8,.22),sx:s,sy:s,f:t*.45+k}};
+const ad=(k,n,draw,o)=>add(k,n,'#e0156b','#ffd6e8',(c,a,b,v,f)=>{draw(c,a,b,v);const p=sin(f*PI),q=sin(frac1(f+.5)*PI);if(p>.1)spark(c,14+v*4,26,3+10*p*p);if(q>.1)spark(c,84,70-v*5,2+8*q*q);stone(c,8,66,1+2*q,b);stone(c,91,30,1+2*p,b)},mv,{...O,frames:12,...o});
 const ring=(c,x,y,rx,ry,n,r,col)=>{for(let i=0;i<n;i++){const t=i/n*TAU;stone(c,x+cos(t)*rx,y+sin(t)*ry,r,col)}};
 ad('sk_hoop','Серьги-кольца',(c,a,b)=>{line(c,oval(50,56,29,38),chrome(c,'#c8ccd8'),8);ring(c,50,56,29,38,26,3.5,'#ffffff');
   jelly(c,circ(50,17,9),a,47,14,14);stone(c,50,17,4,b);spark(c,23,70,14);spark(c,76,36,8)},{sec:'Shake'});
