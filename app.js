@@ -157,6 +157,14 @@ const ribbon=d=>$('#grid').scrollBy({left:d*$('#grid').clientWidth*.8,behavior:'
 $('#grid').addEventListener('wheel',e=>{const g=e.currentTarget,max=g.scrollWidth-g.clientWidth;
   if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&(e.deltaY<0?g.scrollLeft>0:g.scrollLeft<max-1)){e.preventDefault();g.scrollLeft+=e.deltaY}},{passive:false});
 
+/* волна от нажатия */
+addEventListener('pointerdown',e=>{const t=e.target.closest('.btn,#grid .ico');if(!t)return;
+  const r=t.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,w=document.createElement('span');w.className='wave';
+  w.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-d/2}px;top:${e.clientY-d/2}px`;
+  document.body.append(w);const q=Math.min(r.height/2,parseFloat(getComputedStyle(t).borderRadius)||0);
+  w.style.clipPath=`inset(${r.top-e.clientY+d/2}px ${e.clientX+d/2-r.right}px ${e.clientY+d/2-r.bottom}px ${r.left-e.clientX+d/2}px round ${q}px)`;
+  w.animate([{opacity:.35,transform:'scale(.15)'},{opacity:0,transform:'scale(1)'}],{duration:550,easing:'ease-out'}).onfinish=()=>w.remove()},{passive:true});
+
 /* ───────── тема ───────── */
 function theme(e){
   const t=document.documentElement.dataset.t=='l'?'d':'l',set=()=>{document.documentElement.dataset.t=t;document.documentElement.dataset.theme=t=='l'?'light':'dark';localStorage.ng_t=t;bgL=null};
