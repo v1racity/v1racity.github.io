@@ -924,7 +924,37 @@ add('joy','Джойстики','#232a3d','#ff2850',(c,a,b,v,f)=>{
 
 /* ───── ДРУГИЕ · Shake: чёрный, малиновый, серебро ───── */
 const O={g:'other'},mv=(t,i,k)=>{const s=1+sway(t,k,1.4,.07);return{x:sway(t,k,.6,.25),y:sway(t,k,.9,.14),r:sway(t,k,.8,.22),sx:s,sy:s,f:t*.45+k}};
-const ad=(k,n,draw,o)=>add(k,n,...(o&&o.col||['#e0156b','#ffd6e8']),(c,a,b,v,f)=>{draw(c,a,b,v);const p=sin(f*PI),q=sin(frac1(f+.5)*PI);if(p>.1)spark(c,14+v*4,26,3+10*p*p);if(q>.1)spark(c,84,70-v*5,2+8*q*q);},mv,{...O,frames:12,...o});
+/* контур-наклейка и мелкие детали для предметов из «Других» */
+function sticker(c,draw){const mk=()=>{const t=document.createElement('canvas');t.width=c.canvas.width;t.height=c.canvas.height;return t};
+  const art=mk(),x=art.getContext('2d');x.setTransform(c.getTransform());draw(x);
+  const u=Math.hypot(c.getTransform().a,c.getTransform().b);
+  c.save();c.setTransform(1,0,0,1,0,0);
+  for(const[col,r]of[['#2a0626',2.6],['#ffe3f4',1.1]]){const s=mk(),y=s.getContext('2d');y.drawImage(art,0,0);y.globalCompositeOperation='source-in';y.fillStyle=col;y.fillRect(0,0,s.width,s.height);
+    for(let i=0;i<12;i++)c.drawImage(s,cos(i/12*TAU)*r*u,sin(i/12*TAU)*r*u)}
+  c.drawImage(art,0,0);c.restore()}
+const row=(c,x1,y1,x2,y2,n,r,col)=>{for(let i=0;i<n;i++){const t=i/(n-1);stone(c,x1+(x2-x1)*t,y1+(y2-y1)*t,r,col)}};
+const DT={
+  sk_hoop:(c,a,b)=>{ring(c,50,56,23,32,30,1.2,b);line(c,P('M50 94v3'),'#ddd',1.5);jelly(c,heartP(50,83,9),a,46,79,10);stone(c,50,83,2.5,'#fff')},
+  sk_eye:(c,a,b)=>{curve(c,[[10,28],[34,4],[66,4],[92,12]],'#2a0c14',5);for(let i=0;i<14;i++)line(c,P(`M${18+i*5} ${19-sin(i/13*PI)*10}l5 -3`),'#6a3040',1);row(c,22,44,70,38,11,1.1,'#fff')},
+  sk_heel:(c,a,b)=>{row(c,14,83,56,70,9,1.8,'#fff');row(c,62,66,84,50,6,1.8,b);curve(c,[[20,76],[38,68],[52,54],[64,28]],'rgba(255,255,255,.7)',1.5);jelly(c,heartP(63,45,8),'#ffffff',60,41,10)},
+  sk_gloss:(c,a,b)=>{c.save();c.translate(50,50);c.rotate(.35);c.translate(-50,-50);row(c,39,31,61,31,7,1.8,b);row(c,39,88,61,88,7,1.8,'#fff');for(let i=0;i<9;i++)pearl(c,40+(i*7)%21,56+(i*11)%28,.9);line(c,P('M39 9h22M39 24h22'),'#d8b25a',1.6);c.restore()},
+  sk_gem:(c,a,b)=>{line(c,P('M6 42H94M24 20L28 42L50 20L72 42L76 20M28 42L50 92L72 42M50 42V92'),'rgba(255,255,255,.75)',.9);row(c,26,20,74,20,9,1.3,'#fff')},
+  sk_polish:(c,a,b)=>{for(let i=0;i<5;i++)line(c,P(`M${39+i*5.5} 7v26`),'rgba(255,255,255,.3)',1);row(c,28,59,72,59,10,1.8,b);row(c,28,85,72,85,10,1.8,b);for(let i=0;i<8;i++)pearl(c,29+(i*13)%42,80+(i*5)%9,.8)},
+  sk_powder:(c,a,b)=>{ring(c,50,72,30,19,26,1.6,b);curve(c,[[36,16],[44,10],[56,12],[60,18]],'#fff',2);for(let i=0;i<10;i++)pearl(c,32+(i*17)%38,66+(i*7)%12,.7)},
+  sk_lock:(c,a,b)=>{ring(c,50,59,25,20,20,1.7,'#fff');jelly(c,oval(36,26,7,5),'#ffffff',33,23,8);jelly(c,oval(50,27,7,5),'#ffffff',47,24,8);stone(c,43,26,3,b);row(c,33,14,33,40,5,1.2,b)},
+  sk_ring:(c,a,b)=>{for(let i=0;i<22;i++){const t=PI*.05+i/21*PI*.9;stone(c,50+cos(t)*28,66+sin(t)*27,2,i%2?'#fff':b)}for(const x of[31,69])fill(c,circ(x,45,4),gold(c,40,50))},
+  sk_bag:(c,a,b)=>{ring(c,50,64,13,13,14,1.6,'#fff');row(c,13,88,87,88,17,1.4,b);line(c,P('M18 46H82'),'rgba(255,255,255,.7)',1);fill(c,heartP(78,73,6),gold(c,68,78))},
+  km_pawn:(c,a,b)=>{row(c,34,40,66,40,7,1.8,b);row(c,26,85,74,85,11,1.8,'#fff');jelly(c,heartP(50,58,7),b,48,55,8)},
+  km_knight:(c,a,b)=>{row(c,26,85,74,85,11,1.8,'#fff');curve(c,[[30,28],[40,36],[52,42],[62,56]],'#e8ecff',2.5);row(c,30,28,62,56,7,1.6,b);for(let i=0;i<5;i++)curve(c,[[54+i*4,18+i*9],[66+i*2,16+i*10],[72+i,24+i*9],[68+i,30+i*9]],'#c9d2ff',1.2)},
+  km_queen:(c,a,b)=>{row(c,34,32,66,32,9,1.7,'#fff');row(c,32,37,68,37,9,1.4,b);row(c,26,85,74,85,11,1.8,'#fff');for(const x of[37,63])stone(c,x,24,2.6,b);jelly(c,heartP(50,57,7),b,48,54,8)},
+  km_spider:(c,a,b)=>{for(let i=0;i<40;i++){const t=i/40*TAU,x=50+cos(t)*17,y=70+sin(t)*20;line(c,P(`M${x} ${y}l${cos(t)*4} ${sin(t)*4}`),'#8a6248',.8)}jelly(c,heartP(50,72,7),'#c0182c',48,69,8);curve(c,[[45,35],[42,30],[44,28],[47,31]],'#140c10',2);curve(c,[[55,35],[58,30],[56,28],[53,31]],'#140c10',2)},
+  km_web:(c,a,b)=>{for(let i=0;i<8;i++){const t=i/8*TAU;pearl(c,50+cos(t)*46,50+sin(t)*46,2.2)}for(let i=0;i<16;i++){const t=i*2.4,r=10+i*2.2;pearl(c,50+cos(t)*r,50+sin(t)*r,1)}jelly(c,oval(50,50,6,7),'#3a241c',48,47,8);for(const d of[-1,1])for(let i=0;i<4;i++)line(c,P(`M50 50l${d*9} ${-7+i*4.5}l${d*3} 4`),'#3a241c',1.4)},
+  km_beanie:(c,a,b)=>{row(c,29,42,71,42,11,1.4,'#fff');row(c,29,59,71,59,11,1.4,b);for(let i=0;i<9;i++)curve(c,[[24+i*7,40],[26+i*6.5,30],[34+i*4,20],[42+i*2,16]],'rgba(120,130,180,.3)',1);row(c,18,82,82,82,15,1.2,b)},
+  km_chain:(c,a,b)=>{for(let i=0;i<4;i++){const x=26+i*16;jelly(c,circ(x,x,3.5),'#eef0fa',x-1,x-1,5);stone(c,x,x,2.2,b)}row(c,82,86,82,96,3,2.4,a)},
+  km_pendant:(c,a,b)=>{for(let i=0;i<8;i++){const t=i/8;stone(c,10+t*36,7+sin(t*PI/2)*29,1.6,'#fff');stone(c,90-t*36,7+sin(t*PI/2)*29,1.6,'#fff')}row(c,40,73,60,73,5,1.3,'#fff');pearl(c,50,98,3)},
+  km_eye:(c,a,b)=>{curve(c,[[12,26],[34,6],[62,6],[92,18]],'#c9b48a',3);for(let i=0;i<30;i++)pearl(c,20+(i*23)%64,20+(i*7)%18+Math.abs(i%5-2),.7);row(c,20,66,74,66,8,1.2,b)},
+  km_lips:(c,a,b)=>{for(let i=0;i<9;i++){const x=22+i*7;curve(c,[[x,54],[x+1,60],[x,66],[x-1,70]],'rgba(70,20,60,.35)',.9)}gloss(c,62,68,6,2.5,-.3);gloss(c,64,38,7,2,.5);for(let i=0;i<14;i++)pearl(c,20+(i*29)%60,52+(i*11)%22,.6)}};
+const ad=(k,n,draw,o)=>add(k,n,...(o&&o.col||['#e0156b','#ffd6e8']),(c,a,b,v,f)=>{sticker(c,c=>{draw(c,a,b,v);DT[k](c,a,b)});const p=sin(f*PI),q=sin(frac1(f+.5)*PI);if(p>.1)spark(c,14+v*4,26,3+10*p*p);if(q>.1)spark(c,84,70-v*5,2+8*q*q);},mv,{...O,frames:12,...o});
 const ring=(c,x,y,rx,ry,n,r,col)=>{for(let i=0;i<n;i++){const t=i/n*TAU;stone(c,x+cos(t)*rx,y+sin(t)*ry,r,col)}};
 ad('sk_hoop','Серьги-кольца',(c,a,b)=>{line(c,oval(50,56,29,38),chrome(c,'#c8ccd8'),8);ring(c,50,56,29,38,26,3.5,'#ffffff');
   jelly(c,circ(50,17,9),a,47,14,14);stone(c,50,17,4,b);spark(c,23,70,14);spark(c,76,36,8)},{sec:'Shake'});
