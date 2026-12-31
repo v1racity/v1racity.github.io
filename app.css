@@ -35,8 +35,8 @@ button{font:inherit;color:inherit}
 .btn.sm{padding:6px 12px;font-size:13px}
 .btn.on{background:rgba(255,255,255,.22);box-shadow:0 0 0 2px rgba(255,255,255,.28)}
 .ib{width:42px;height:42px;padding:0;justify-content:center}
-input[type=text]{width:100%;padding:15px 20px 15px 50px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:inherit;font:inherit;outline:0;transition:.35s var(--ease);}
-input[type=text]:focus{background:rgba(255,255,255,.14);box-shadow:0 0 0 4px rgba(255,255,255,.14)}
+input[type=text],input[type=password]{width:100%;padding:15px 20px 15px 50px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:inherit;font:inherit;outline:0;transition:.35s var(--ease);}
+input[type=text]:focus,input[type=password]:focus{background:rgba(255,255,255,.14);box-shadow:0 0 0 4px rgba(255,255,255,.14)}
 .fld{position:relative;margin:8px 0 14px}.fld svg{position:absolute;left:19px;top:15px;opacity:.6}
 h1{font-size:clamp(28px,4vw,44px);margin:0 0 8px;letter-spacing:-.03em;font-weight:700}
 .dim{color:var(--dim)}
