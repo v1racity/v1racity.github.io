@@ -73,94 +73,59 @@ function go(v){
   if(an=='intro'){clearTimeout(go.t);go.t=setTimeout(()=>el.classList.remove('intro'),2200)}
   $('#dock').classList.toggle('late',v=='home');
   closeUI();closeInbox();$$('#'+v+' [data-lg]').forEach(mountLG);if(v=='home'){mountDock();setTimeout(homePoll,800)}if(v=='edit')mountEdMenu();
-  if(v=='apply')renderAgain();
 }
 function seg(el,cb){const b=[...el.querySelectorAll('button')];el.style.setProperty('--n',b.length);const sel=i=>{el.style.setProperty('--i',i);b.forEach((x,j)=>x.classList.toggle('on',i==j))};b.forEach((x,i)=>x.onclick=()=>{sel(i);cb&&cb(i)});sel(0);return sel}
 
-/* ───────── заявка, учётная запись, сообщения ───────── */
-async function api(p,o){const r=await fetch(API+p,o);return r.json()}
-const post=(p,b)=>api(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+/* ───────── вход, регистрация, сообщения, админка ───────── */
+const ls=localStorage;
+['ng_ok','ng_key','ng_code','ng_last','ng_lkey','lm_acc','lm_seen'].forEach(k=>{if(!ls.lm_v2)ls.removeItem(k)});ls.lm_v2=1;
+const DEV=ls.lm_dev||(document.cookie.match(/lm_dev=(\w+)/)||[])[1]||crypto.randomUUID().replace(/-/g,'');
+ls.lm_dev=DEV;document.cookie='lm_dev='+DEV+';max-age=63072000;path=/;SameSite=Lax';
+function fpr(){const c=document.createElement('canvas'),x=c.getContext('2d'),g=document.createElement('canvas').getContext('webgl'),e=g&&g.getExtension('WEBGL_debug_renderer_info');
+  x.font='16px serif';x.fillText('liquid ♫ 😀',2,20);
+  const s=[c.toDataURL(),e&&g.getParameter(e.UNMASKED_RENDERER_WEBGL),screen.width,screen.height,devicePixelRatio,navigator.hardwareConcurrency,navigator.platform,Intl.DateTimeFormat().resolvedOptions().timeZone].join();
+  let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return(h>>>0).toString(16)}
+const FP=fpr();
+function blocked(){document.body.innerHTML='<div style="position:fixed;inset:0;display:grid;place-items:center;background:#000;color:#fff;font:600 22px sans-serif">Доступ закрыт навсегда.</div>';for(let i=setTimeout(()=>{});i;i--)clearTimeout(i)}
+async function api(p,b){const r=await fetch(API+p,{method:b?'POST':'GET',headers:{'content-type':'application/json','x-dev':DEV,'x-fp':FP,authorization:'Bearer '+(ls.lm_token||'')},body:b&&JSON.stringify(b)}),d=await r.json();
+  if(d.error=='banned')blocked();return d}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const get=(p,c,k)=>api(p+'?code='+encodeURIComponent(c||''),{headers:{'x-key':k||''}});
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let waitTimer=0;
-const STEPS=['Заявка отправлена','Проверка владельцем','Создание учётной записи'];
-function steps(n,all,bad){$('#steps').innerHTML=STEPS.map((t,i)=>`<li class="${bad&&i==n?'bad':all||i<n?'ok':i==n?'cur':''}">${t}</li>`).join('')}
-async function submitApp(){
-  const tt=$('#tt').value.trim(),tg=$('#tg').value.trim();
-  if(!tt||!tg)return $('#er').textContent='Заполните оба поля.';
-  $('#er').textContent='';
-  try{const d=await post('/apply',{tt,tg});
-    if(!d.code)return $('#er').textContent=d.error=='owner not set'?'Бот владельца ещё не подключён. Попробуйте позже.':d.error=='banned'?'Доступ для этого аккаунта закрыт.':'Сервер отклонил заявку. Проверьте поля и попробуйте ещё раз.';
-    localStorage.ng_code=d.code;localStorage.ng_key=d.key||'';wait(d.code)}catch{$('#er').textContent='Не удалось отправить. Попробуйте ещё раз.'}
-}
-function wait(code){
-  clearInterval(waitTimer);$('#f').hidden=true;$('#w').hidden=false;$('#nw').hidden=true;$('#wn').hidden=true;
-  $('#cd').textContent='№'+code;$('#wt').textContent='Заявка отправлена. Ждём решения владельца, страница обновится сама.';steps(1);go('apply');
-  const poll=async()=>{try{const d=await get('/status',code,localStorage.ng_key);
-    if(d.status=='approved'){clearInterval(waitTimer);makeAccount(code,d)}
-    else if(d.status=='rejected'||d.status=='banned'){clearInterval(waitTimer);denied(d)}
-    else if(d.last){$('#wn').hidden=false;$('#wn').textContent='Сообщение от владельца: '+d.last}}catch{}};
-  poll();waitTimer=setInterval(poll,3000)}
-function denied(d){const ban=d.status=='banned';steps(1,false,true);
-  $('#wt').textContent=ban?'Доступ закрыт владельцем.':'Заявка отклонена'+(d.reason?': '+d.reason:'.');$('#nw').hidden=ban}
-function saveAcc(c,d){const a=d.account||{};localStorage.lm_acc=JSON.stringify({id:a.id||'LM-'+c,tg:a.tg||'',tt:a.tt||'',at:a.at||0})}
-/* заявка одобрена в боте → на сайте создаётся учётная запись и открывается студия */
-async function makeAccount(code,d){
-  $('#wt').textContent='Заявка одобрена! Создаём вашу учётную запись…';steps(2);await sleep(1600);
-  saveAcc(code,d);localStorage.ng_ok=code;steps(3,true);
-  $('#wt').textContent='Учётная запись '+acc().id+' создана. Открываем студию…';await sleep(1300);
-  go('home');toast('Добро пожаловать, '+(acc().tg||'')+'!')}
-function newApp(){clearInterval(waitTimer);localStorage.removeItem('ng_code');localStorage.removeItem('ng_key');
-  $('#f').hidden=false;$('#w').hidden=true;$('#er').textContent='';$('#tt').value='';$('#tg').value=''}
-function renderAgain(){const c=localStorage.ng_last;$('#again').hidden=!c;if(c)$('#agc').textContent='Заявка №'+c}
-function logout(msg){
-  clearInterval(waitTimer);
-  if(localStorage.ng_ok){localStorage.ng_last=localStorage.ng_ok;localStorage.ng_lkey=localStorage.ng_key||''}
-  ['ng_ok','lm_acc','lm_seen'].forEach(k=>localStorage.removeItem(k));newApp();
-  go('apply');toast(typeof msg=='string'?msg:'Вы вышли из аккаунта')}
-async function reenter(){
-  const c=localStorage.ng_last,k=localStorage.ng_lkey||'';if(!c)return;
-  try{const d=await get('/status',c,k);
-    if(d.status=='approved'){localStorage.ng_ok=c;localStorage.ng_key=k;saveAcc(c,d);go('home');toast('С возвращением!');return}
-    $('#er').textContent=d.status=='banned'?'Доступ закрыт владельцем.':d.status=='rejected'?'Эта заявка отклонена. Отправьте новую.':d.status=='pending'?'Заявка ещё на рассмотрении.':'Эта заявка больше не действует. Отправьте новую.';
-    if(d.status!='pending'){localStorage.removeItem('ng_last');renderAgain()}
-  }catch{$('#er').textContent='Не удалось проверить доступ. Попробуйте ещё раз.'}
-}
-/* профиль и обратная связь с владельцем */
-const acc=()=>{try{return JSON.parse(localStorage.lm_acc||'{}')}catch{return{}}};
-function setBadge(n){const u=Math.max(0,n-(+localStorage.lm_seen||0)),b=$('#badge');b.hidden=!u;b.textContent=u>9?'9+':u}
-async function homePoll(){
-  const c=localStorage.ng_ok;if(!c||$('#home').hidden)return;
-  try{const d=await get('/status',c,localStorage.ng_key);
-    if((d.status&&d.status!='approved')||d.error=='not found'){logout(d.status=='banned'?'Доступ закрыт владельцем':'Доступ отозван');localStorage.removeItem('ng_last');renderAgain();return}
-    if(d.status=='approved'){if(!localStorage.lm_acc)saveAcc(c,d);if(!$('#inbox').hidden)loadThread();else setBadge(d.n||0)}}catch{}}
+const acc=()=>{try{return JSON.parse(ls.lm_acc||'{}')}catch{return{}}};
+const ERR={format:'Ник: 3–20 латинских букв, цифр, _ или точка. Пароль от 6 символов.',taken:'Этот ник уже занят.',wrong:'Неверный ник или пароль.',code:'Неверный код.',expired:'Код устарел, начните заново.','too fast':'Слишком много попыток, подождите 10 минут.'};
+let pendId='';
+async function auth(path,body){$('#er').textContent='';
+  try{const d=await api(path,body);
+    if(d.token){ls.lm_token=d.token;newApp();await enter();return}
+    if(d.id){pendId=d.id;$('#f').hidden=true;$('#w').hidden=false;$('#bot').href=d.link;return}
+    $('#er').textContent=ERR[d.error]||'Не получилось. Попробуйте ещё раз.'}catch{$('#er').textContent='Нет связи с сервером.'}}
+const submitAuth=p=>auth(p,{nick:$('#nick').value,pass:$('#pass').value});
+const sendCode=()=>auth('/verify',{id:pendId,code:$('#code').value.trim()});
+function newApp(){$('#f').hidden=false;$('#w').hidden=true;$('#er').textContent='';$('#pass').value=$('#code').value=''}
+async function enter(){const d=await api('/check');
+  if(!d.me){delete ls.lm_token;delete ls.lm_acc;go('apply');return}
+  ls.lm_acc=JSON.stringify(d.me);$('#admbtn').hidden=!d.me.owner;go('home')}
+function logout(){api('/logout',{}).catch(()=>{});['lm_token','lm_acc','lm_seen'].forEach(k=>ls.removeItem(k));$('#adm').hidden=true;newApp();go('apply');toast('Вы вышли из аккаунта')}
+function setBadge(n){const u=Math.max(0,n-(+ls.lm_seen||0)),b=$('#badge');b.hidden=!u;b.textContent=u>9?'9+':u}
+async function homePoll(){if(!ls.lm_token||$('#home').hidden)return;
+  try{const d=await api('/check');if(d.ok&&!d.me)return logout();if(d.me){if(!$('#inbox').hidden)loadThread();else setBadge(d.n)}}catch{}}
 setInterval(homePoll,12000);
-function openInbox(){closeUI();const e=$('#inbox'),a=acc();e.hidden=false;mountLG(e);
-  $('#acc').innerHTML=`Учётная запись <b>${esc(a.id)}</b><br>Telegram: ${esc(a.tg||'—')} · TikTok: ${esc(a.tt||'—')}`;loadThread()}
+function openInbox(){closeUI();const e=$('#inbox'),a=acc();e.hidden=false;mountLG(e);$('#acc').innerHTML=`Учётная запись <b>${esc(a.id)}</b><br>Ник: ${esc(a.nick)}`;loadThread()}
 function closeInbox(){const e=$('#inbox');if(e){e.hidden=true;delAsk(false)}}
 function delAsk(on){$('#delbox').hidden=!on;$('#delask').hidden=on;$('#delgo').disabled=false}
-/* удаление учётной записи: на сервере и на этом устройстве */
-async function deleteAcc(){
-  const b=$('#delgo');b.disabled=true;
-  try{const d=await post('/delete',{code:localStorage.ng_ok,key:localStorage.ng_key||''});
-    if(d.error&&d.error!='not found'){toast(d.error=='banned'?'Доступ закрыт владельцем':'Не удалось удалить');b.disabled=false;return}
-  }catch{toast('Нет связи с сервером. Попробуйте ещё раз.');b.disabled=false;return}
-  forgetPalette();clearInterval(waitTimer);['ng_ok','ng_key','ng_code','ng_last','ng_lkey','lm_acc','lm_seen','ng_proj'].forEach(k=>localStorage.removeItem(k));
-  try{indexedDB.deleteDatabase('liquidmusic');dbP&&dbP.then(d=>d.close());dbP=null}catch{}
-  closeInbox();newApp();go('apply');toast('Аккаунт удалён')}
-/* панели закрываются крестиком, кнопкой «Закрыть», клавишей Esc и касанием вне панели */
+async function deleteAcc(){try{const d=await api('/delete',{});if(d.error)return toast(d.error=='owner'?'Аккаунт владельца удалить нельзя':'Не удалось удалить');closeInbox();logout();toast('Аккаунт удалён')}catch{toast('Нет связи с сервером.')}}
 addEventListener('keydown',e=>{if(e.key=='Escape'){closeUI();closeInbox()}});
 addEventListener('pointerdown',e=>{if(!e.target.closest('.uiset,.sb,.dock,.ov,.clrbtn')){closeUI();closeInbox()}});
-async function loadThread(){
-  try{const d=await get('/thread',localStorage.ng_ok,localStorage.ng_key),m=d.msgs||[],t=$('#thr');
-    t.innerHTML=m.length?m.map(x=>`<div class="m ${x.from=='user'?'me':''}">${esc(x.text)}<small>${x.from=='user'?'Вы':'Студия'} · ${new Date(x.ts).toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small></div>`).join(''):'<div class="empty2 dim">Сообщений пока нет. Напишите владельцу, если нужна помощь.</div>';
-    localStorage.lm_seen=m.length;setBadge(m.length);t.scrollTop=t.scrollHeight}catch{}}
-async function sendFb(){
-  const i=$('#fbt'),t=i.value.trim();if(!t)return;
-  try{const d=await post('/feedback',{code:localStorage.ng_ok,key:localStorage.ng_key||'',text:t});
-    if(d.error)return toast(d.error=='too fast'?'Не так быстро, подождите пару секунд':'Не удалось отправить');
-    i.value='';loadThread();toast('Отправлено владельцу')}catch{toast('Не удалось отправить')}}
+async function loadThread(){try{const m=(await api('/thread')).msgs||[],t=$('#thr');
+  t.innerHTML=m.length?m.map(x=>`<div class="m ${x.owner?'':'me'}">${esc(x.text)}<small>${x.owner?'Студия':'Вы'} · ${new Date(x.ts).toLocaleString('ru')}</small></div>`).join(''):'<div class="empty2 dim">Сообщений пока нет.</div>';
+  ls.lm_seen=m.length;setBadge(m.length);t.scrollTop=t.scrollHeight}catch{}}
+async function sendFb(){const i=$('#fbt'),t=i.value.trim();if(!t)return;try{if((await api('/feedback',{text:t})).ok){i.value='';loadThread()}}catch{toast('Не удалось отправить')}}
+async function openAdmin(){const d=await api('/admin');if(!d.users)return;$('#adm').hidden=false;
+  const btn=(t,act,uid)=>`<button class="btn sm" onclick="adm('${act}',${uid})">${t}</button>`;
+  $('#admb').innerHTML=`<h3>Пользователи: ${d.users.length}</h3>`+d.users.map(u=>`<p><b>${esc(u.nick)}</b> <span class="dim">${esc(u.ip)} · ${new Date(u.at).toLocaleDateString('ru')}</span><br>${u.nick=='v1racity'?'Владелец':btn(u.banned?'Разблокировать':'Заблокировать',u.banned?'unblock':'block',u.id)+btn('Удалить','delete',u.id)+btn('Написать','reply',u.id)}</p>`).join('')+
+  '<h3>Сообщения</h3>'+d.msgs.map(m=>`<p><b>${m.owner?'Вы → ':''}${esc(m.nick)}</b>: ${esc(m.text)} ${m.owner?'':btn('Ответить','reply',m.uid)}</p>`).join('')+
+  '<h3>Чёрный список</h3>'+d.bans.map(x=>`<p class="dim" style="word-break:break-all">${esc(x.v)} · ${esc(x.why)} <button class="btn sm" data-v="${esc(x.v)}" onclick="adm('unban',0,this.dataset.v)">Снять</button></p>`).join('')}
+async function adm(act,uid,v){let text;if(act=='reply'&&!(text=prompt('Сообщение пользователю')))return;if(act=='delete'&&!confirm('Удалить аккаунт?'))return;
+  await api('/admin/act',{act,uid,v,text});openAdmin()}
 
 /* ───────── тема ───────── */
 function theme(e){
@@ -538,7 +503,7 @@ addEventListener('keydown',e=>{
 /* ───────── старт ───────── */
 $$('input[type=range]').forEach(fillR);setG({});upIO();setPlayUI(false);
 pcv.width=innerWidth;pcv.height=innerHeight;
-function route(){if(localStorage.ng_ok)go('home');else if(/^\d+$/.test(localStorage.ng_code||''))wait(localStorage.ng_code);else go('apply')}
+function route(){enter().catch(()=>{go('apply');$('#er').textContent='Нет связи с сервером.'})}
 const spl=$('#splash');
 if(sessionStorage.lm_s){spl.remove();route()}
 else{sessionStorage.lm_s=1;setTimeout(route,1550);setTimeout(()=>spl.classList.add('out'),1500);setTimeout(()=>spl.remove(),2800)}
