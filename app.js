@@ -92,22 +92,25 @@ async function api(p,b){const r=await fetch(API+p,{method:b?'POST':'GET',headers
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const acc=()=>{try{return JSON.parse(ls.lm_acc||'{}')}catch{return{}}};
 const ERR={format:'Ник: 3–20 латинских букв, цифр, _ или точка. Пароль от 6 символов.',taken:'Этот ник уже занят.',wrong:'Неверный ник или пароль.',code:'Неверный код.',expired:'Код устарел, начните заново.','too fast':'Слишком много попыток, подождите 10 минут.'};
-let pendId='';
+let pendId='',pendTimer=0;
+ERR.nosub='Вход отменён: вы не подписаны на канал @neirosamka.';ERR.subfail='Не удалось проверить подписку. Попробуйте позже.';
+ERR.badtg='Вход отменён: некорректный юзернейм Telegram.';ERR.user='Вход отменён: юзернейм не совпадает с вашим Telegram. Нажмите «Назад» и исправьте.';
 async function auth(path,body){$('#er').textContent='';
   try{const d=await api(path,body);
     if(d.token){ls.lm_token=d.token;newApp();await enter();return}
-    if(d.id){pendId=d.id;$('#f').hidden=true;$('#w').hidden=false;$('#bot').href=d.link;return}
+    if(d.id){pendId=d.id;$('#f').hidden=true;$('#w').hidden=false;$('#bot').href=d.link;clearInterval(pendTimer);
+      pendTimer=setInterval(async()=>{try{const s=await api('/pend',{id:pendId});$('#er').textContent=ERR[s.error]||''}catch{}},3000);return}
     $('#er').textContent=ERR[d.error]||'Не получилось. Попробуйте ещё раз.'}catch{$('#er').textContent='Нет связи с сервером.'}}
-const submitAuth=p=>auth(p,{nick:$('#nick').value,pass:$('#pass').value});
+const submitAuth=p=>auth(p,{nick:$('#nick').value,pass:$('#pass').value,user:$('#tguser').value});
 const sendCode=()=>auth('/verify',{id:pendId,code:$('#code').value.trim()});
-function newApp(){$('#f').hidden=false;$('#w').hidden=true;$('#er').textContent='';$('#pass').value=$('#code').value=''}
+function newApp(){clearInterval(pendTimer);$('#f').hidden=false;$('#w').hidden=true;$('#er').textContent='';$('#pass').value=$('#code').value=''}
 async function enter(){const d=await api('/check');
-  if(!d.me){delete ls.lm_token;delete ls.lm_acc;go('apply');return}
+  if(!d.me){delete ls.lm_token;delete ls.lm_acc;go('apply');$('#er').textContent=ERR[d.error]||'';return}
   ls.lm_acc=JSON.stringify(d.me);$('#admbtn').hidden=!d.me.owner;go('home')}
 function logout(){api('/logout',{}).catch(()=>{});['lm_token','lm_acc','lm_seen'].forEach(k=>ls.removeItem(k));$('#adm').hidden=true;newApp();go('apply');toast('Вы вышли из аккаунта')}
 function setBadge(n){const u=Math.max(0,n-(+ls.lm_seen||0)),b=$('#badge');b.hidden=!u;b.textContent=u>9?'9+':u}
 async function homePoll(){if(!ls.lm_token||$('#home').hidden)return;
-  try{const d=await api('/check');if(d.ok&&!d.me)return logout();if(d.me){if(!$('#inbox').hidden)loadThread();else setBadge(d.n)}}catch{}}
+  try{const d=await api('/check');if(d.ok&&!d.me){logout();$('#er').textContent=ERR[d.error]||'';return}if(d.me){if(!$('#inbox').hidden)loadThread();else setBadge(d.n)}}catch{}}
 setInterval(homePoll,12000);
 function openInbox(){closeUI();const e=$('#inbox'),a=acc();e.hidden=false;mountLG(e);$('#acc').innerHTML=`Учётная запись <b>${esc(a.id)}</b><br>Ник: ${esc(a.nick)}`;loadThread()}
 function closeInbox(){const e=$('#inbox');if(e){e.hidden=true;delAsk(false)}}
