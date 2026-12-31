@@ -442,3 +442,26 @@ html{-webkit-text-size-adjust:100%}
 /* в режиме записи экрана подсказки и пустые плашки не видны */
 .rec [contenteditable]:empty::before{content:""}
 .rec .pl .pill:empty{visibility:hidden}
+
+/* лента шаблонов */
+#grid{display:flex;gap:28px;max-width:960px;overflow-x:auto;scroll-snap-type:x proximity;padding:14px 16px 22px;scrollbar-width:none;overscroll-behavior-x:contain}
+#grid .ap{flex:0 0 min(190px,42vw);scroll-snap-align:start;animation:ribbon .55s var(--ease) calc(var(--i)*55ms) backwards}
+.intro #grid .ap{animation-delay:calc(.45s + var(--i)*55ms)}
+#grid .ico{animation:none}
+@keyframes ribbon{from{opacity:0;transform:translate3d(60px,0,0)}}
+.arrows{display:flex;justify-content:center;gap:12px;padding-bottom:30px}
+@media(pointer:coarse){.arrows{display:none}#tpl{padding-bottom:30px}}
+html.scrolling *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media(prefers-reduced-motion:reduce){#grid .ap{animation:none}}
+/* админка */
+.rend.adm{width:min(560px,94vw);max-height:86vh;overflow:auto;text-align:left}
+.adh,#admtabs,.adc div{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.adh b{margin-right:auto;font-size:20px}
+#admstat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0;text-align:center;font-size:12px}
+#admstat div,.adc{background:rgba(255,255,255,.07);border-radius:16px;padding:12px}#admstat b{display:block;font-size:22px}
+#admtabs .on{background:#fff;color:#000}#admq{margin-top:10px}
+.adc{margin-top:10px}.adc small{display:block;opacity:.6;margin:2px 0 8px;word-break:break-all}.adc em{color:#ff5a6e}
+.adc textarea{width:100%;box-sizing:border-box;margin:8px 0;border-radius:12px;padding:10px;background:rgba(0,0,0,.3);color:inherit;font:inherit}
+
+/* стартовый экран, вход и регистрация */
+#f .btn.wide{width:100%;justify-content:center;padding:14px;margin-top:10px}
+#f[data-mode=start] .m-form,#f:not([data-mode=start]) .m-start,#f[data-mode=login] .m-reg{display:none}
