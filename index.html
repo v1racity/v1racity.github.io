@@ -23,6 +23,7 @@
       <div id="f">
         <div class="fld"><span data-i="at"></span><input id="nick" type="text" placeholder="Ник" autocomplete="username" autocapitalize="none" maxlength="20"></div>
         <div class="fld"><span data-i="link"></span><input id="pass" type="password" placeholder="Пароль" autocomplete="current-password" onkeydown="if(event.key=='Enter')submitAuth('/login')"></div>
+        <div class="fld"><span data-i="send"></span><input id="tguser" type="text" placeholder="Юзернейм в Telegram (для регистрации)" autocapitalize="none" maxlength="40"></div>
         <button class="btn main" style="width:100%;justify-content:center;padding:15px" onclick="submitAuth('/login')">Войти</button>
         <button class="btn" style="width:100%;justify-content:center;margin-top:10px" onclick="submitAuth('/register')">Зарегистрироваться</button>
       </div>
